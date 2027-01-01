@@ -1,0 +1,448 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Grade Calculator – Weighted Grades and Exam Marks | CalcCentral</title>
+<meta name="description" content="Calculate weighted school grades, assessment averages and the exam mark you need to reach your target result with CalcCentral's free grade calculator.">
+
+<style>
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  background: #f5f7fb;
+  color: #17243b;
+}
+
+header {
+  background: #142b50;
+  color: white;
+  padding: 20px 7%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+header a {
+  color: white;
+  text-decoration: none;
+}
+
+.logo {
+  font-size: 24px;
+  font-weight: bold;
+}
+
+main {
+  max-width: 850px;
+  margin: 35px auto;
+  padding: 20px;
+}
+
+.intro {
+  color: #64748b;
+  line-height: 1.7;
+}
+
+.calculator, .info {
+  background: white;
+  padding: 25px;
+  border: 1px solid #e3e8f0;
+  border-radius: 12px;
+  margin-top: 25px;
+}
+
+.tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 20px;
+}
+
+.tabs button {
+  border: 1px solid #cbd5e1;
+  padding: 11px;
+  border-radius: 7px;
+  background: #f5f7fb;
+  cursor: pointer;
+}
+
+.tabs button.active {
+  background: #2459a5;
+  color: white;
+}
+
+label {
+  display: block;
+  font-weight: bold;
+  margin: 16px 0 7px;
+}
+
+input, textarea {
+  width: 100%;
+  max-width: 450px;
+  padding: 13px;
+  border: 1px solid #cbd5e1;
+  border-radius: 7px;
+  font-size: 16px;
+  font-family: Arial, sans-serif;
+}
+
+textarea {
+  min-height: 85px;
+  resize: vertical;
+}
+
+.calculate {
+  background: #2459a5;
+  color: white;
+  border: 0;
+  padding: 13px 20px;
+  border-radius: 7px;
+  margin-top: 22px;
+  cursor: pointer;
+  font-size: 16px;
+}
+
+.calculate:hover {
+  background: #163d78;
+}
+
+.result {
+  display: none;
+  margin-top: 22px;
+  padding: 20px;
+  background: #eef5ff;
+  border-radius: 9px;
+  line-height: 1.8;
+  overflow-wrap: anywhere;
+}
+
+.result strong {
+  color: #174b91;
+  font-size: 23px;
+}
+
+.info {
+  line-height: 1.7;
+}
+
+footer {
+  background: #142b50;
+  color: white;
+  text-align: center;
+  padding: 25px;
+  margin-top: 50px;
+}
+
+footer a {
+  color: white;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <a href="index.html" class="logo">CalcCentral</a>
+  <a href="index.html">Home</a>
+</header>
+
+<main>
+
+<h1>Grade Calculator</h1>
+
+<p class="intro">
+Calculate your weighted school grades and find out what mark
+you need in your next assessment or final examination.
+Our free calculator makes planning your academic results easier.
+</p>
+
+<div class="calculator">
+
+<h2>Choose your calculation</h2>
+
+<div class="tabs">
+  <button class="active" onclick="setMode('weighted',this)">
+    Weighted average
+  </button>
+
+  <button onclick="setMode('target',this)">
+    Required exam mark
+  </button>
+</div>
+
+<div id="inputs"></div>
+
+<button class="calculate" onclick="calculate()">
+Calculate grade
+</button>
+
+<div class="result" id="result" aria-live="polite"></div>
+
+</div>
+
+<div class="info">
+
+<h2>How weighted grades work</h2>
+
+<p>
+Not every assessment contributes equally to your final subject
+result. A weighted average takes the importance of each
+assessment into account.
+</p>
+
+<p>
+<strong>Weighted average = Sum of (mark × weighting) ÷ Sum of weightings</strong>
+</p>
+
+<h3>Example</h3>
+
+<p>
+Suppose you receive:
+</p>
+
+<ul>
+<li>Assessment 1: 80%, worth 20%.</li>
+<li>Assessment 2: 70%, worth 30%.</li>
+<li>Assessment 3: 90%, worth 50%.</li>
+</ul>
+
+<p>
+Your weighted average is:
+</p>
+
+<p><strong>(80 × 0.20) + (70 × 0.30) + (90 × 0.50) = 81%</strong></p>
+
+<h2>How to calculate your required exam mark</h2>
+
+<p>
+If you know your completed assessment results and their
+weightings, you can work out the mark needed in your
+remaining examination.
+</p>
+
+<p>
+<strong>
+Required exam mark =
+(Target overall grade − Current weighted contribution)
+÷ Exam weighting
+</strong>
+</p>
+
+<h2>Frequently asked questions</h2>
+
+<h3>What is a weighted average?</h3>
+<p>
+A weighted average is an average where each result contributes
+according to its assigned importance or weighting.
+</p>
+
+<h3>Can I calculate a mark above 100%?</h3>
+<p>
+The calculator will identify when a target requires an
+impossible examination mark above 100%.
+</p>
+
+<h3>Do assessment weightings need to add to 100%?</h3>
+<p>
+For the weighted average calculator, they can add to any
+positive total. For the required exam mark calculator,
+completed assessment weightings plus the final exam
+weighting must equal 100%.
+</p>
+
+</div>
+</main>
+
+<footer>
+<p><strong>CalcCentral</strong></p>
+<p>Free online calculators for everyone.</p>
+<a href="index.html">Return to homepage</a>
+</footer>
+
+<script>
+
+let mode = "weighted";
+
+function setMode(newMode, button) {
+  mode = newMode;
+
+  document.querySelectorAll(".tabs button")
+    .forEach(b => b.classList.remove("active"));
+
+  button.classList.add("active");
+
+  document.getElementById("result").style.display = "none";
+
+  let html = "";
+
+  if (mode === "weighted") {
+    html = `
+      <label for="marks">Assessment marks (%)</label>
+      <textarea id="marks"
+        placeholder="Example: 80, 70, 90"></textarea>
+
+      <label for="weights">Assessment weightings (%)</label>
+      <textarea id="weights"
+        placeholder="Example: 20, 30, 50"></textarea>
+
+      <p>Enter matching numbers separated by commas.</p>
+    `;
+  }
+
+  if (mode === "target") {
+    html = `
+      <label for="marks">Completed assessment marks (%)</label>
+      <textarea id="marks"
+        placeholder="Example: 80, 70"></textarea>
+
+      <label for="weights">Completed assessment weightings (%)</label>
+      <textarea id="weights"
+        placeholder="Example: 20, 30"></textarea>
+
+      <label for="examWeight">Final examination weighting (%)</label>
+      <input id="examWeight" type="number"
+        min="0" max="100" step="any" placeholder="Example: 50">
+
+      <label for="target">Desired overall subject grade (%)</label>
+      <input id="target" type="number"
+        min="0" max="100" step="any" placeholder="Example: 80">
+    `;
+  }
+
+  document.getElementById("inputs").innerHTML = html;
+}
+
+function calculate() {
+
+  const result = document.getElementById("result");
+
+  function show(message) {
+    result.style.display = "block";
+    result.textContent = message;
+  }
+
+  const marksInput = document.getElementById("marks").value.trim();
+  const weightsInput = document.getElementById("weights").value.trim();
+
+  if (!marksInput || !weightsInput) {
+    show("Please enter your assessment marks and weightings.");
+    return;
+  }
+
+  function parseValues(input) {
+    return input.split(",").map(value => value.trim()).map(Number);
+  }
+
+  const marks = parseValues(marksInput);
+  const weights = parseValues(weightsInput);
+
+  if (
+    marks.length !== weights.length ||
+    marks.some(n => !Number.isFinite(n) || n < 0 || n > 100) ||
+    weights.some(n => !Number.isFinite(n) || n <= 0 || n > 100)
+  ) {
+    show("Please enter matching assessment marks and positive weightings. Marks must be between 0 and 100.");
+    return;
+  }
+
+  const totalWeight = weights.reduce((a,b) => a+b, 0);
+
+  const weightedPoints = marks.reduce(
+    (total, mark, i) => total + mark * weights[i] / 100,
+    0
+  );
+
+  if (mode === "weighted") {
+
+    const average = marks.reduce(
+      (total, mark, i) => total + mark * weights[i], 0
+    ) / totalWeight;
+
+    result.style.display = "block";
+
+    result.innerHTML = `
+      <h3>Your weighted grade</h3>
+      <strong>${average.toFixed(2)}%</strong>
+      <p>Total assessment weighting entered: ${totalWeight.toFixed(2)}%</p>
+      <p>Number of assessments: ${marks.length}</p>
+      <p>This is the weighted average of the assessments you entered.
+      It represents your overall subject result only if the
+      weightings cover the complete subject.</p>
+    `;
+  }
+
+  if (mode === "target") {
+
+    const examWeightField = document.getElementById("examWeight");
+    const targetField = document.getElementById("target");
+
+    if (!examWeightField.value.trim() || !targetField.value.trim()) {
+      show("Please enter the examination weighting and desired grade.");
+      return;
+    }
+
+    const examWeight = Number(examWeightField.value);
+    const target = Number(targetField.value);
+
+    if (
+      !Number.isFinite(examWeight) ||
+      !Number.isFinite(target) ||
+      examWeight <= 0 ||
+      examWeight > 100 ||
+      target < 0 ||
+      target > 100
+    ) {
+      show("Please enter a valid examination weighting and target grade.");
+      return;
+    }
+
+    if (Math.abs(totalWeight + examWeight - 100) > 0.000001) {
+      show("Your completed assessment weightings and examination weighting must add up to exactly 100%.");
+      return;
+    }
+
+    const required = (target - weightedPoints) / (examWeight / 100);
+
+    result.style.display = "block";
+
+    if (required > 100) {
+      result.innerHTML = `
+        <h3>Your required examination mark</h3>
+        <strong>${required.toFixed(2)}%</strong>
+        <p>This target is not achievable through the final examination alone.</p>
+        <p>Even a mark of 100% would produce an overall grade of
+        ${(weightedPoints + examWeight).toFixed(2)}%.</p>
+      `;
+    } else if (required <= 0) {
+      result.innerHTML = `
+        <h3>Your required examination mark</h3>
+        <strong>0%</strong>
+        <p>Your existing assessment results have already reached
+        your desired overall grade.</p>
+      `;
+    } else {
+      result.innerHTML = `
+        <h3>Your required examination mark</h3>
+        <strong>${required.toFixed(2)}%</strong>
+        <p>You need at least this mark in your final examination
+        to reach your desired overall grade.</p>
+        <p>Current weighted contribution: ${weightedPoints.toFixed(2)}%</p>
+        <p>Examination weighting: ${examWeight}%</p>
+        <p>Target overall grade: ${target}%</p>
+      `;
+    }
+  }
+}
+
+setMode("weighted", document.querySelector(".tabs button"));
+
+</script>
+
+</body>
+</html>

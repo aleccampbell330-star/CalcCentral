@@ -1,0 +1,234 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="CalcCentral provides free online calculators for mathematics, finance, education and engineering.">
+<title>CalcCentral | Free Online Calculators</title>
+<style>
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  background: #f5f7fb;
+  color: #17243b;
+}
+header {
+  background: #142b50;
+  color: white;
+  padding: 22px 7%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.logo { font-size: 25px; font-weight: bold; }
+nav a { color: white; text-decoration: none; margin-left: 20px; }
+.hero {
+  background: #193d70;
+  color: white;
+  text-align: center;
+  padding: 65px 20px;
+}
+.hero h1 { font-size: 38px; margin: 0 0 12px; }
+.hero p { color: #dce8fa; }
+.search {
+  width: min(520px, 90%);
+  padding: 15px;
+  border: 0;
+  border-radius: 8px;
+  font-size: 16px;
+  margin-top: 20px;
+}
+main { max-width: 1100px; margin: auto; padding: 35px 20px; }
+h2 { margin-bottom: 20px; }
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit,minmax(220px,1fr));
+  gap: 18px;
+}
+.card {
+  background: white;
+  border: 1px solid #e3e8f0;
+  border-radius: 12px;
+  padding: 22px;
+}
+.card h3 { margin-top: 0; }
+.card p { color: #64748b; line-height: 1.5; }
+.card button, .calculate {
+  background: #2459a5;
+  color: white;
+  border: 0;
+  padding: 11px 16px;
+  border-radius: 7px;
+  cursor: pointer;
+}
+.card button:hover, .calculate:hover { background: #163d78; }
+.tool {
+  margin-top: 35px;
+  background: white;
+  padding: 25px;
+  border-radius: 12px;
+  border: 1px solid #e3e8f0;
+}
+label { display: block; margin: 15px 0 6px; font-weight: bold; }
+input, select {
+  width: 100%;
+  max-width: 450px;
+  padding: 12px;
+  border: 1px solid #cbd5e1;
+  border-radius: 7px;
+  font-size: 16px;
+}
+#result {
+  margin-top: 18px;
+  font-weight: bold;
+  color: #17643a;
+  font-size: 18px;
+}
+footer {
+  margin-top: 45px;
+  background: #142b50;
+  color: white;
+  padding: 28px;
+  text-align: center;
+}
+footer a { color: white; margin: 8px; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">CalcCentral</div>
+  <nav>
+    <a href="#calculators">Calculators</a>
+    <a href="#about">About</a>
+  </nav>
+</header>
+
+<section class="hero">
+  <h1>Calculate anything. For free.</h1>
+  <p>Simple, accurate and free online calculators for everyday life.</p>
+  <input class="search" id="search" placeholder="Search calculators..." oninput="searchTools()">
+</section>
+
+<main>
+  <h2 id="calculators">Explore our calculators</h2>
+  <div class="grid" id="cards">
+    <div class="card" data-name="percentage">
+      <h3>Percentage Calculator</h3>
+      <p>Calculate percentages, increases and decreases.</p>
+      <button onclick="openTool('percentage')">Open calculator</button>
+    </div>
+    <div class="card" data-name="compound interest savings finance">
+      <h3>Compound Interest</h3>
+      <p>Calculate how your savings can grow over time.</p>
+      <button onclick="openTool('interest')">Open calculator</button>
+    </div>
+    <div class="card" data-name="average mean education maths">
+      <h3>Average Calculator</h3>
+      <p>Find the average of a set of numbers.</p>
+      <button onclick="openTool('average')">Open calculator</button>
+    </div>
+    <div class="card" data-name="speed distance time">
+      <h3>Speed Calculator</h3>
+      <p>Calculate speed using distance and time.</p>
+      <button onclick="openTool('speed')">Open calculator</button>
+    </div>
+  </div>
+
+  <section class="tool" id="tool">
+    <h2 id="toolTitle">Try a calculator</h2>
+    <p id="toolDescription">Choose one of the calculators above to get started.</p>
+    <div id="fields"></div>
+    <div id="result"></div>
+  </section>
+
+  <section id="about">
+    <h2>About CalcCentral</h2>
+    <p>CalcCentral aims to make calculations easier with free, easy-to-use online tools for students, professionals and everyday users.</p>
+  </section>
+</main>
+
+<footer>
+  <strong>CalcCentral</strong>
+  <p>Free tools for everyone.</p>
+  <a href="#about">About</a>
+  <a href="privacy.html">Privacy Policy</a>
+  <a href="contact.html">Contact</a>
+  <p>© 2027 CalcCentral</p>
+</footer>
+
+<script>
+const tools = {
+  percentage: {
+    title: "Percentage Calculator",
+    description: "Find what percentage one number is of another.",
+    fields: ["Value", "Total"],
+    calculate: v => v[1] === 0 ? "Total cannot be zero." :
+      (v[0] / v[1] * 100).toFixed(2) + "%"
+  },
+  interest: {
+    title: "Compound Interest Calculator",
+    description: "Estimate savings growth with annual compounding.",
+    fields: ["Starting amount ($)", "Annual interest rate (%)", "Years"],
+    calculate: v => "$" + (v[0] * Math.pow(1 + v[1]/100, v[2])).toFixed(2)
+  },
+  average: {
+    title: "Average Calculator",
+    description: "Enter numbers separated by commas.",
+    fields: ["Numbers (e.g. 10, 20, 30)"],
+    calculate: v => {
+      const nums = v[0].split(",").map(x => Number(x.trim()));
+      if (!nums.length || nums.some(x => !Number.isFinite(x)) || v[0].trim() === "")
+        return "Please enter valid numbers separated by commas.";
+      return "Average: " + (nums.reduce((a,b)=>a+b,0)/nums.length).toFixed(2);
+    },
+    text: true
+  },
+  speed: {
+    title: "Speed Calculator",
+    description: "Calculate average speed in kilometres per hour.",
+    fields: ["Distance (km)", "Time (hours)"],
+    calculate: v => v[1] === 0 ? "Time cannot be zero." :
+      (v[0] / v[1]).toFixed(2) + " km/h"
+  }
+};
+
+function openTool(name) {
+  const tool = tools[name];
+  document.getElementById("toolTitle").textContent = tool.title;
+  document.getElementById("toolDescription").textContent = tool.description;
+  document.getElementById("result").textContent = "";
+  document.getElementById("fields").innerHTML =
+    tool.fields.map((f,i) =>
+      `<label>${f}</label><input id="field${i}" ${tool.text ? 'type="text"' : 'type="number"'} placeholder="Enter ${f.toLowerCase()}">`
+    ).join("") +
+    '<br><br><button class="calculate" onclick="calculate(\''+name+'\')">Calculate</button>';
+  document.getElementById("tool").scrollIntoView({behavior:"smooth"});
+}
+
+function calculate(name) {
+  const tool = tools[name];
+  const values = tool.fields.map((f,i) =>
+    tool.text ? document.getElementById("field"+i).value :
+    Number(document.getElementById("field"+i).value)
+  );
+  if (!tool.text && values.some((v,i) =>
+    document.getElementById("field"+i).value.trim() === "" || !Number.isFinite(v))) {
+    document.getElementById("result").textContent = "Please enter valid numbers in every field.";
+    return;
+  }
+  document.getElementById("result").textContent = tool.calculate(values);
+}
+
+function searchTools() {
+  const query = document.getElementById("search").value.toLowerCase();
+  document.querySelectorAll(".card").forEach(card => {
+    card.style.display = card.dataset.name.includes(query) ||
+      card.innerText.toLowerCase().includes(query) ? "" : "none";
+  });
+}
+</script>
+</body>
+</html>

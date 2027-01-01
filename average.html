@@ -1,0 +1,333 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Average Calculator – Mean, Median, Mode and Range | CalcCentral</title>
+<meta name="description" content="Calculate the mean, median, mode and range of any set of numbers with CalcCentral's free online average calculator.">
+
+<style>
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  background: #f5f7fb;
+  color: #17243b;
+}
+
+header {
+  background: #142b50;
+  color: white;
+  padding: 20px 7%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+header a {
+  color: white;
+  text-decoration: none;
+}
+
+.logo {
+  font-size: 24px;
+  font-weight: bold;
+}
+
+main {
+  max-width: 850px;
+  margin: 35px auto;
+  padding: 20px;
+}
+
+.intro {
+  color: #64748b;
+  line-height: 1.7;
+}
+
+.calculator, .info {
+  background: white;
+  padding: 25px;
+  border: 1px solid #e3e8f0;
+  border-radius: 12px;
+  margin-top: 25px;
+}
+
+label {
+  display: block;
+  font-weight: bold;
+  margin: 15px 0 8px;
+}
+
+textarea {
+  width: 100%;
+  min-height: 120px;
+  padding: 14px;
+  border: 1px solid #cbd5e1;
+  border-radius: 7px;
+  font-size: 16px;
+  font-family: Arial, sans-serif;
+  resize: vertical;
+}
+
+.calculate {
+  background: #2459a5;
+  color: white;
+  border: 0;
+  padding: 13px 20px;
+  border-radius: 7px;
+  margin-top: 20px;
+  cursor: pointer;
+  font-size: 16px;
+}
+
+.calculate:hover {
+  background: #163d78;
+}
+
+.result {
+  display: none;
+  margin-top: 22px;
+  padding: 20px;
+  background: #eef5ff;
+  border-radius: 9px;
+  line-height: 1.8;
+  overflow-wrap: anywhere;
+}
+
+.result h3 {
+  margin-top: 0;
+}
+
+.result strong {
+  color: #174b91;
+}
+
+.info {
+  line-height: 1.7;
+}
+
+.info h2 {
+  margin-top: 25px;
+}
+
+footer {
+  background: #142b50;
+  color: white;
+  text-align: center;
+  padding: 25px;
+  margin-top: 50px;
+}
+
+footer a {
+  color: white;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <a href="index.html" class="logo">CalcCentral</a>
+  <a href="index.html">Home</a>
+</header>
+
+<main>
+
+<h1>Average Calculator</h1>
+
+<p class="intro">
+Calculate the mean, median, mode and range of a set of numbers.
+Our free online statistics calculator makes it easy to analyse
+data for school, work and everyday use.
+</p>
+
+<div class="calculator">
+
+<h2>Enter your numbers</h2>
+
+<label for="numbers">Your numbers</label>
+
+<textarea id="numbers"
+placeholder="Example: 10, 15, 20, 25, 30"></textarea>
+
+<p>Separate your numbers using commas, spaces or new lines.</p>
+
+<button class="calculate" onclick="calculate()">
+Calculate statistics
+</button>
+
+<div class="result" id="result" aria-live="polite"></div>
+
+</div>
+
+<div class="info">
+
+<h2>Understanding the results</h2>
+
+<h3>Mean</h3>
+<p>
+The mean is the sum of all numbers divided by the total
+number of values.
+</p>
+<p><strong>Example:</strong> (10 + 20 + 30) ÷ 3 = 20.</p>
+
+<h3>Median</h3>
+<p>
+The median is the middle number when all values are arranged
+in ascending order. If there are two middle numbers, their
+average is calculated.
+</p>
+
+<h3>Mode</h3>
+<p>
+The mode is the number that appears most frequently.
+A dataset can have more than one mode or no mode.
+</p>
+
+<h3>Range</h3>
+<p>
+The range is the difference between the largest and smallest
+values in a dataset.
+</p>
+
+<h2>Example calculation</h2>
+<p>
+Consider the numbers 2, 4, 4, 6 and 9.
+</p>
+<ul>
+<li>Mean: 5</li>
+<li>Median: 4</li>
+<li>Mode: 4</li>
+<li>Range: 7</li>
+</ul>
+
+<h2>Frequently asked questions</h2>
+
+<h3>What is the difference between mean and median?</h3>
+<p>
+The mean uses every value in the calculation, while the
+median identifies the middle value after sorting the data.
+</p>
+
+<h3>Can a dataset have two modes?</h3>
+<p>
+Yes. If two values share the highest frequency, the dataset
+is called bimodal.
+</p>
+
+<h3>Can the range be negative?</h3>
+<p>
+No. The range is always zero or positive because the smallest
+value is subtracted from the largest value.
+</p>
+
+</div>
+</main>
+
+<footer>
+<p><strong>CalcCentral</strong></p>
+<p>Free online calculators for everyone.</p>
+<a href="index.html">Return to homepage</a>
+</footer>
+
+<script>
+function calculate() {
+
+  const input = document.getElementById("numbers").value.trim();
+  const result = document.getElementById("result");
+
+  function show(message) {
+    result.style.display = "block";
+    result.textContent = message;
+  }
+
+  if (input === "") {
+    show("Please enter some numbers.");
+    return;
+  }
+
+  const values = input.split(/[\s,]+/).map(Number);
+
+  if (values.some(value => !Number.isFinite(value))) {
+    show("Please enter valid numbers separated by commas, spaces or new lines.");
+    return;
+  }
+
+  if (values.length > 10000) {
+    show("Please enter no more than 10,000 numbers.");
+    return;
+  }
+
+  const sorted = [...values].sort((a, b) => a - b);
+
+  const sum = values.reduce((total, number) => total + number, 0);
+
+  if (!Number.isFinite(sum)) {
+    show("These numbers are too large to calculate reliably.");
+    return;
+  }
+
+  const mean = sum / values.length;
+
+  let median;
+
+  if (sorted.length % 2 === 1) {
+    median = sorted[Math.floor(sorted.length / 2)];
+  } else {
+    const middle = sorted.length / 2;
+    median = sorted[middle - 1] / 2 + sorted[middle] / 2;
+  }
+
+  const frequencies = new Map();
+
+  values.forEach(number => {
+    frequencies.set(number, (frequencies.get(number) || 0) + 1);
+  });
+
+  const highestFrequency = Math.max(...frequencies.values());
+
+  const modes = highestFrequency === 1
+    ? []
+    : [...frequencies.entries()]
+        .filter(entry => entry[1] === highestFrequency)
+        .map(entry => entry[0])
+        .sort((a, b) => a - b);
+
+  const range = sorted[sorted.length - 1] - sorted[0];
+
+  const format = number =>
+    number.toLocaleString("en-AU", {
+      maximumFractionDigits: 8
+    });
+
+  result.style.display = "block";
+
+  result.innerHTML = `
+    <h3>Your statistical results</h3>
+
+    <p><strong>Number of values:</strong> ${values.length}</p>
+
+    <p><strong>Mean:</strong> ${format(mean)}</p>
+
+    <p><strong>Median:</strong> ${format(median)}</p>
+
+    <p><strong>Mode:</strong> ${
+      modes.length ? modes.map(format).join(", ") :
+      "No mode (all values occur equally often)"
+    }</p>
+
+    <p><strong>Range:</strong> ${format(range)}</p>
+
+    <p><strong>Smallest value:</strong> ${format(sorted[0])}</p>
+
+    <p><strong>Largest value:</strong> ${format(sorted[sorted.length - 1])}</p>
+  `;
+}
+</script>
+
+</body>
+</html>

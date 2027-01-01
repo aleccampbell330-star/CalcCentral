@@ -1,0 +1,383 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Speed Distance Time Calculator | CalcCentral</title>
+<meta name="description" content="Calculate speed, distance and time using our free online calculator. Convert between kilometres per hour and metres per second.">
+
+<style>
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  background: #f5f7fb;
+  color: #17243b;
+}
+
+header {
+  background: #142b50;
+  color: white;
+  padding: 20px 7%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+header a {
+  color: white;
+  text-decoration: none;
+}
+
+.logo {
+  font-size: 24px;
+  font-weight: bold;
+}
+
+main {
+  max-width: 850px;
+  margin: 35px auto;
+  padding: 20px;
+}
+
+.intro {
+  color: #64748b;
+  line-height: 1.7;
+}
+
+.calculator, .info {
+  background: white;
+  padding: 25px;
+  border: 1px solid #e3e8f0;
+  border-radius: 12px;
+  margin-top: 25px;
+}
+
+label {
+  display: block;
+  font-weight: bold;
+  margin: 16px 0 7px;
+}
+
+input, select {
+  width: 100%;
+  max-width: 450px;
+  padding: 13px;
+  border: 1px solid #cbd5e1;
+  border-radius: 7px;
+  font-size: 16px;
+}
+
+.tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 20px;
+}
+
+.tabs button {
+  padding: 10px;
+  border: 1px solid #cbd5e1;
+  border-radius: 7px;
+  cursor: pointer;
+  background: #f5f7fb;
+}
+
+.tabs button.active {
+  background: #2459a5;
+  color: white;
+}
+
+.calculate {
+  background: #2459a5;
+  color: white;
+  border: 0;
+  padding: 13px 20px;
+  border-radius: 7px;
+  margin-top: 22px;
+  cursor: pointer;
+  font-size: 16px;
+}
+
+.calculate:hover {
+  background: #163d78;
+}
+
+.result {
+  display: none;
+  margin-top: 22px;
+  padding: 20px;
+  background: #eef5ff;
+  border-radius: 9px;
+  line-height: 1.8;
+}
+
+.result strong {
+  color: #174b91;
+  font-size: 23px;
+}
+
+.info {
+  line-height: 1.7;
+}
+
+footer {
+  background: #142b50;
+  color: white;
+  text-align: center;
+  padding: 25px;
+  margin-top: 50px;
+}
+
+footer a {
+  color: white;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <a href="index.html" class="logo">CalcCentral</a>
+  <a href="index.html">Home</a>
+</header>
+
+<main>
+
+<h1>Speed, Distance and Time Calculator</h1>
+
+<p class="intro">
+Calculate speed, distance or travel time quickly using our
+free online calculator. Choose what you want to calculate,
+enter your measurements and receive your result instantly.
+</p>
+
+<div class="calculator">
+
+<h2>Choose your calculation</h2>
+
+<div class="tabs">
+  <button class="active" onclick="setMode('speed',this)">
+    Calculate speed
+  </button>
+
+  <button onclick="setMode('distance',this)">
+    Calculate distance
+  </button>
+
+  <button onclick="setMode('time',this)">
+    Calculate time
+  </button>
+</div>
+
+<div id="inputs"></div>
+
+<button class="calculate" onclick="calculate()">
+Calculate
+</button>
+
+<div class="result" id="result" aria-live="polite"></div>
+
+</div>
+
+<div class="info">
+
+<h2>The speed formula</h2>
+
+<p>
+Speed measures how quickly an object moves over a particular
+distance during a given period of time.
+</p>
+
+<p><strong>Speed = Distance ÷ Time</strong></p>
+
+<h2>How to calculate distance</h2>
+
+<p>
+Multiply speed by time to determine the distance travelled.
+</p>
+
+<p><strong>Distance = Speed × Time</strong></p>
+
+<h2>How to calculate time</h2>
+
+<p>
+Divide the distance travelled by the speed.
+</p>
+
+<p><strong>Time = Distance ÷ Speed</strong></p>
+
+<h2>Understanding speed units</h2>
+
+<ul>
+<li>km/h = kilometres per hour</li>
+<li>m/s = metres per second</li>
+</ul>
+
+<p>
+To convert km/h into m/s, divide by 3.6.
+To convert m/s into km/h, multiply by 3.6.
+</p>
+
+<h2>Example calculation</h2>
+
+<p>
+If a car travels 120 kilometres in 2 hours:
+</p>
+
+<p>
+Speed = 120 ÷ 2 = 60 km/h.
+</p>
+
+<h2>Frequently asked questions</h2>
+
+<h3>What is average speed?</h3>
+<p>
+Average speed is the total distance travelled divided by
+the total time taken.
+</p>
+
+<h3>Can speed be negative?</h3>
+<p>
+Speed is a scalar quantity and cannot be negative.
+Direction is represented separately by velocity.
+</p>
+
+<h3>What is the difference between speed and velocity?</h3>
+<p>
+Speed describes how quickly something moves, while velocity
+also includes its direction.
+</p>
+
+</div>
+</main>
+
+<footer>
+<p><strong>CalcCentral</strong></p>
+<p>Free online calculators for everyone.</p>
+<a href="index.html">Return to homepage</a>
+</footer>
+
+<script>
+
+let mode = "speed";
+
+const configurations = {
+  speed: {
+    fields: [
+      ["Distance", "distance", "km"],
+      ["Time", "time", "hours"]
+    ]
+  },
+  distance: {
+    fields: [
+      ["Speed", "speed", "km/h"],
+      ["Time", "time", "hours"]
+    ]
+  },
+  time: {
+    fields: [
+      ["Distance", "distance", "km"],
+      ["Speed", "speed", "km/h"]
+    ]
+  }
+};
+
+function setMode(newMode, button) {
+  mode = newMode;
+
+  document.querySelectorAll(".tabs button")
+    .forEach(b => b.classList.remove("active"));
+
+  button.classList.add("active");
+
+  document.getElementById("result").style.display = "none";
+
+  document.getElementById("inputs").innerHTML =
+    configurations[mode].fields.map((field, i) => `
+      <label for="value${i}">
+        ${field[0]} (${field[2]})
+      </label>
+      <input id="value${i}" type="number"
+        min="0" step="any" placeholder="Enter ${field[0].toLowerCase()}">
+    `).join("");
+}
+
+function calculate() {
+  const fields = configurations[mode].fields;
+
+  const values = fields.map((field, i) =>
+    document.getElementById("value" + i).value.trim()
+  );
+
+  const result = document.getElementById("result");
+
+  function show(message) {
+    result.style.display = "block";
+    result.textContent = message;
+  }
+
+  if (values.some(value => value === "")) {
+    show("Please complete all fields.");
+    return;
+  }
+
+  const nums = values.map(Number);
+
+  if (nums.some(n => !Number.isFinite(n) || n < 0)) {
+    show("Please enter valid non-negative numbers.");
+    return;
+  }
+
+  let answer;
+
+  if (mode === "speed") {
+    if (nums[1] === 0) {
+      show("Time must be greater than zero.");
+      return;
+    }
+
+    const speed = nums[0] / nums[1];
+
+    answer = `
+      Speed = ${speed.toFixed(2)} km/h
+      Equivalent to ${(speed / 3.6).toFixed(2)} m/s
+    `;
+  }
+
+  if (mode === "distance") {
+    const distance = nums[0] * nums[1];
+
+    answer = `
+      Distance = ${distance.toFixed(2)} km
+      Equivalent to ${(distance * 1000).toFixed(2)} metres
+    `;
+  }
+
+  if (mode === "time") {
+    if (nums[1] === 0) {
+      show("Speed must be greater than zero.");
+      return;
+    }
+
+    const hours = nums[0] / nums[1];
+    const totalMinutes = hours * 60;
+
+    answer = `
+      Time = ${hours.toFixed(2)} hours
+      Equivalent to ${totalMinutes.toFixed(2)} minutes
+    `;
+  }
+
+  show(answer);
+}
+
+setMode("speed", document.querySelector(".tabs button"));
+
+</script>
+
+</body>
+</html>

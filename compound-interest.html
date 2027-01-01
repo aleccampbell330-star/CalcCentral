@@ -1,0 +1,309 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Compound Interest Calculator – Free Savings Calculator | CalcCentral</title>
+<meta name="description" content="Calculate compound interest and see how your savings can grow over time. Include regular monthly contributions with our free calculator.">
+
+<style>
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  background: #f5f7fb;
+  color: #17243b;
+}
+
+header {
+  background: #142b50;
+  color: white;
+  padding: 20px 7%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+header a {
+  color: white;
+  text-decoration: none;
+}
+
+.logo { font-size: 24px; font-weight: bold; }
+
+main {
+  max-width: 850px;
+  margin: 35px auto;
+  padding: 20px;
+}
+
+.intro {
+  color: #64748b;
+  line-height: 1.6;
+}
+
+.calculator, .info {
+  background: white;
+  padding: 25px;
+  border: 1px solid #e3e8f0;
+  border-radius: 12px;
+  margin-top: 25px;
+}
+
+label {
+  display: block;
+  font-weight: bold;
+  margin: 17px 0 7px;
+}
+
+input, select {
+  width: 100%;
+  max-width: 450px;
+  padding: 13px;
+  border: 1px solid #cbd5e1;
+  border-radius: 7px;
+  font-size: 16px;
+}
+
+.calculate {
+  background: #2459a5;
+  color: white;
+  border: 0;
+  padding: 13px 20px;
+  border-radius: 7px;
+  margin-top: 22px;
+  cursor: pointer;
+  font-size: 16px;
+}
+
+.result {
+  display: none;
+  margin-top: 22px;
+  padding: 20px;
+  background: #eef5ff;
+  border-radius: 9px;
+  line-height: 1.7;
+}
+
+.result strong {
+  color: #174b91;
+  font-size: 25px;
+}
+
+.info { line-height: 1.7; }
+
+footer {
+  background: #142b50;
+  color: white;
+  text-align: center;
+  padding: 25px;
+  margin-top: 50px;
+}
+
+footer a { color: white; }
+</style>
+</head>
+
+<body>
+
+<header>
+  <a href="index.html" class="logo">CalcCentral</a>
+  <a href="index.html">Home</a>
+</header>
+
+<main>
+
+<h1>Compound Interest Calculator</h1>
+
+<p class="intro">
+Discover how your savings or investments could grow through
+compound interest. Enter your starting balance, interest rate,
+investment period and optional monthly contributions.
+</p>
+
+<div class="calculator">
+
+<h2>Calculate your compound interest</h2>
+
+<label for="principal">Initial amount ($)</label>
+<input id="principal" type="number" min="0" step="any" placeholder="e.g. 5000">
+
+<label for="rate">Annual interest rate (%)</label>
+<input id="rate" type="number" min="0" step="any" placeholder="e.g. 5">
+
+<label for="years">Investment period (years)</label>
+<input id="years" type="number" min="0" max="100" step="any" placeholder="e.g. 10">
+
+<label for="frequency">Compounding frequency</label>
+<select id="frequency">
+  <option value="1">Annually</option>
+  <option value="4">Quarterly</option>
+  <option value="12" selected>Monthly</option>
+  <option value="365">Daily</option>
+</select>
+
+<label for="contribution">Monthly contribution ($)</label>
+<input id="contribution" type="number" min="0" step="any" value="0">
+
+<button class="calculate" onclick="calculate()">Calculate interest</button>
+
+<div class="result" id="result" aria-live="polite"></div>
+
+</div>
+
+<div class="info">
+
+<h2>What is compound interest?</h2>
+
+<p>
+Compound interest is interest calculated on both your original
+amount and the interest accumulated over time. This means your
+money can grow faster as interest builds upon previous interest.
+</p>
+
+<h2>How is compound interest calculated?</h2>
+
+<p>The standard compound interest formula is:</p>
+
+<p><strong>A = P(1 + r/n)<sup>nt</sup></strong></p>
+
+Where:
+
+<ul>
+<li>A = Final amount</li>
+<li>P = Initial principal</li>
+<li>r = Annual interest rate as a decimal</li>
+<li>n = Number of compounding periods per year</li>
+<li>t = Number of years</li>
+</ul>
+
+<h2>Example calculation</h2>
+
+<p>
+If you invest $5,000 at an annual interest rate of 5%,
+compounded monthly for 10 years, without additional deposits,
+your balance will grow to approximately $8,235.05.
+</p>
+
+<h2>Does contributing regularly make a difference?</h2>
+
+<p>
+Yes. Adding money regularly can significantly increase your
+final balance because your additional contributions also earn
+interest over time.
+</p>
+
+<h2>Frequently asked questions</h2>
+
+<h3>Is compound interest better than simple interest?</h3>
+<p>
+Compound interest can generate greater returns over time
+because accumulated interest also earns interest.
+</p>
+
+<h3>How often should interest compound?</h3>
+<p>
+It depends on the financial product. Common frequencies include
+annually, quarterly, monthly and daily.
+</p>
+
+<h3>Does this calculator include tax or fees?</h3>
+<p>
+No. Results are estimates before tax, account fees and other
+charges. Actual financial products may calculate interest differently.
+</p>
+
+</div>
+</main>
+
+<footer>
+<p><strong>CalcCentral</strong></p>
+<p>Free online calculators for everyone.</p>
+<a href="index.html">Return to homepage</a>
+</footer>
+
+<script>
+function calculate() {
+
+  const principal = Number(document.getElementById("principal").value);
+  const rate = Number(document.getElementById("rate").value);
+  const years = Number(document.getElementById("years").value);
+  const frequency = Number(document.getElementById("frequency").value);
+  const contribution = Number(document.getElementById("contribution").value);
+
+  const result = document.getElementById("result");
+
+  function show(message) {
+    result.style.display = "block";
+    result.textContent = message;
+  }
+
+  const fields = [
+    document.getElementById("principal"),
+    document.getElementById("rate"),
+    document.getElementById("years"),
+    document.getElementById("contribution")
+  ];
+
+  if (fields.some(field => field.value.trim() === "")) {
+    show("Please complete all fields.");
+    return;
+  }
+
+  if (![principal, rate, years, contribution].every(Number.isFinite) ||
+      principal < 0 || rate < 0 || years < 0 ||
+      years > 100 || contribution < 0) {
+    show("Please enter valid non-negative numbers. The period must not exceed 100 years.");
+    return;
+  }
+
+  const annualRate = rate / 100;
+  const months = Math.round(years * 12);
+
+  // Convert the selected compounding frequency
+  // into an equivalent monthly interest rate.
+  const effectiveAnnualRate =
+    Math.pow(1 + annualRate / frequency, frequency) - 1;
+
+  const monthlyRate =
+    Math.pow(1 + effectiveAnnualRate, 1 / 12) - 1;
+
+  let balance = principal;
+
+  for (let month = 0; month < months; month++) {
+    balance = balance * (1 + monthlyRate);
+    balance += contribution;
+  }
+
+  const totalDeposits = contribution * months;
+  const totalInvested = principal + totalDeposits;
+  const interestEarned = balance - totalInvested;
+
+  const money = number =>
+    number.toLocaleString("en-AU", {
+      style: "currency",
+      currency: "AUD"
+    });
+
+  result.style.display = "block";
+
+  result.innerHTML = `
+    <h3>Your estimated results</h3>
+    <strong>${money(balance)}</strong>
+    <p>Estimated final balance</p>
+    <p>Initial investment: ${money(principal)}</p>
+    <p>Additional contributions: ${money(totalDeposits)}</p>
+    <p>Total money invested: ${money(totalInvested)}</p>
+    <p>Interest earned: ${money(interestEarned)}</p>
+    <p>Investment period: ${years} years</p>
+    <p>Annual interest rate: ${rate}%</p>
+    <small>Estimates assume a constant interest rate and monthly contributions at the end of each month. Figures are before tax and fees.</small>
+  `;
+}
+</script>
+
+</body>
+</html>

@@ -1,0 +1,332 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Calculate your Body Mass Index (BMI) for free. Use metric or imperial measurements and view your adult BMI category.">
+  <title>Free BMI Calculator | CalcCentral</title>
+
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: #f3f5f9;
+      color: #202b3c;
+    }
+
+    header {
+      background: #14243d;
+      color: white;
+      padding: 22px;
+      text-align: center;
+    }
+
+    header a {
+      color: white;
+      text-decoration: none;
+      font-size: 25px;
+      font-weight: bold;
+    }
+
+    main {
+      max-width: 650px;
+      margin: 45px auto;
+      padding: 20px;
+    }
+
+    .calculator {
+      background: white;
+      padding: 30px;
+      border-radius: 14px;
+      box-shadow: 0 4px 18px rgba(0,0,0,0.07);
+    }
+
+    h1 {
+      text-align: center;
+      margin-top: 0;
+    }
+
+    .intro {
+      text-align: center;
+      color: #64748b;
+      line-height: 1.6;
+    }
+
+    .units {
+      display: flex;
+      gap: 10px;
+      margin: 25px 0;
+    }
+
+    .units button {
+      flex: 1;
+      padding: 12px;
+      border: 1px solid #cbd5e1;
+      background: white;
+      border-radius: 7px;
+      cursor: pointer;
+      font-size: 15px;
+    }
+
+    .units button.active {
+      background: #14243d;
+      color: white;
+      border-color: #14243d;
+    }
+
+    label {
+      display: block;
+      font-weight: bold;
+      margin: 18px 0 7px;
+    }
+
+    input {
+      width: 100%;
+      padding: 13px;
+      border: 1px solid #cbd5e1;
+      border-radius: 7px;
+      font-size: 16px;
+    }
+
+    .calculate {
+      width: 100%;
+      margin-top: 25px;
+      padding: 14px;
+      background: #2563eb;
+      color: white;
+      border: none;
+      border-radius: 7px;
+      font-size: 16px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    .calculate:hover {
+      background: #1d4ed8;
+    }
+
+    #result {
+      display: none;
+      margin-top: 25px;
+      padding: 22px;
+      background: #eef4ff;
+      border-radius: 10px;
+      text-align: center;
+    }
+
+    #bmi {
+      font-size: 38px;
+      font-weight: bold;
+      margin: 10px;
+      color: #14243d;
+    }
+
+    #category {
+      font-size: 19px;
+      font-weight: bold;
+    }
+
+    #message {
+      line-height: 1.5;
+      color: #475569;
+    }
+
+    .error {
+      color: #dc2626;
+      margin-top: 15px;
+      text-align: center;
+    }
+
+    .info {
+      margin-top: 25px;
+      color: #64748b;
+      font-size: 14px;
+      line-height: 1.6;
+    }
+
+    footer {
+      text-align: center;
+      padding: 25px;
+      color: #64748b;
+    }
+  </style>
+</head>
+
+<body>
+
+<header>
+  <a href="index.html">CalcCentral</a>
+</header>
+
+<main>
+  <div class="calculator">
+
+    <h1>BMI Calculator</h1>
+
+    <p class="intro">
+      Calculate your Body Mass Index using your height and weight.
+      Choose your preferred measurement system below.
+    </p>
+
+    <div class="units">
+      <button id="metricButton" class="active" onclick="setUnits('metric')">
+        Metric
+      </button>
+
+      <button id="imperialButton" onclick="setUnits('imperial')">
+        Imperial
+      </button>
+    </div>
+
+    <div id="metricInputs">
+      <label for="weightKg">Weight (kg)</label>
+      <input type="number" id="weightKg" placeholder="e.g. 70" min="1" step="any">
+
+      <label for="heightCm">Height (cm)</label>
+      <input type="number" id="heightCm" placeholder="e.g. 175" min="1" step="any">
+    </div>
+
+    <div id="imperialInputs" style="display:none;">
+      <label for="weightLb">Weight (pounds)</label>
+      <input type="number" id="weightLb" placeholder="e.g. 154" min="1" step="any">
+
+      <label for="heightIn">Height (inches)</label>
+      <input type="number" id="heightIn" placeholder="e.g. 69" min="1" step="any">
+    </div>
+
+    <button class="calculate" onclick="calculateBMI()">
+      Calculate BMI
+    </button>
+
+    <p id="error" class="error"></p>
+
+    <div id="result">
+      <p>Your BMI is:</p>
+      <div id="bmi"></div>
+      <div id="category"></div>
+      <p id="message"></p>
+    </div>
+
+    <div class="info">
+      <strong>Important information:</strong>
+      BMI is a screening measurement, not a diagnosis. Adult BMI
+      categories are not suitable for children and teenagers, and
+      may not accurately reflect health for everyone. Speak with a
+      qualified health professional if you need an individual
+      assessment.
+    </div>
+
+  </div>
+</main>
+
+<footer>
+  © 2027 CalcCentral. All rights reserved.
+</footer>
+
+<script>
+
+  let currentUnits = "metric";
+
+  function setUnits(units) {
+    currentUnits = units;
+
+    document.getElementById("metricInputs").style.display =
+      units === "metric" ? "block" : "none";
+
+    document.getElementById("imperialInputs").style.display =
+      units === "imperial" ? "block" : "none";
+
+    document.getElementById("metricButton").classList.toggle(
+      "active", units === "metric"
+    );
+
+    document.getElementById("imperialButton").classList.toggle(
+      "active", units === "imperial"
+    );
+
+    document.getElementById("result").style.display = "none";
+    document.getElementById("error").textContent = "";
+  }
+
+  function calculateBMI() {
+
+    let bmi;
+
+    if (currentUnits === "metric") {
+
+      const weight = Number(document.getElementById("weightKg").value);
+      const height = Number(document.getElementById("heightCm").value);
+
+      if (!Number.isFinite(weight) || !Number.isFinite(height) ||
+          weight <= 0 || height <= 0) {
+        showError("Please enter a valid weight and height.");
+        return;
+      }
+
+      if (weight > 1000 || height > 300) {
+        showError("Please check your measurements.");
+        return;
+      }
+
+      const heightMetres = height / 100;
+      bmi = weight / (heightMetres * heightMetres);
+
+    } else {
+
+      const weight = Number(document.getElementById("weightLb").value);
+      const height = Number(document.getElementById("heightIn").value);
+
+      if (!Number.isFinite(weight) || !Number.isFinite(height) ||
+          weight <= 0 || height <= 0) {
+        showError("Please enter a valid weight and height.");
+        return;
+      }
+
+      if (weight > 2200 || height > 120) {
+        showError("Please check your measurements.");
+        return;
+      }
+
+      bmi = 703 * weight / (height * height);
+
+    }
+
+    let category;
+    let message;
+
+    if (bmi < 18.5) {
+      category = "Underweight";
+      message = "This falls below the standard adult BMI reference range.";
+    } else if (bmi < 25) {
+      category = "Healthy weight range";
+      message = "This falls within the standard adult BMI reference range.";
+    } else if (bmi < 30) {
+      category = "Overweight";
+      message = "This falls above the standard adult BMI reference range.";
+    } else {
+      category = "Obesity";
+      message = "This falls within the obesity range of adult BMI classifications.";
+    }
+
+    document.getElementById("bmi").textContent = bmi.toFixed(1);
+    document.getElementById("category").textContent = category;
+    document.getElementById("message").textContent = message;
+
+    document.getElementById("error").textContent = "";
+    document.getElementById("result").style.display = "block";
+  }
+
+  function showError(message) {
+    document.getElementById("error").textContent = message;
+    document.getElementById("result").style.display = "none";
+  }
+
+</script>
+
+</body>
+</html>

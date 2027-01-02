@@ -1,0 +1,394 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Free online graphing calculator. Plot equations, explore functions, calculate derivatives and estimate definite integrals.">
+<title>Graphing Calculator | CalcCentral</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mathjs/13.2.0/math.min.js"></script>
+<script src="https://cdn.plot.ly/plotly-2.35.2.min.js"></script>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f4f6fa;color:#25334a;font-family:Arial,sans-serif}
+header{background:#142b50;color:white;padding:20px 7%;display:flex;justify-content:space-between;align-items:center}
+header a{color:white;text-decoration:none}.logo{font-size:24px;font-weight:bold}
+.container{max-width:1050px;margin:35px auto;padding:0 18px}
+h1,h2{color:#142b50}
+h1{text-align:center}
+.intro{text-align:center;line-height:1.5;margin-bottom:25px}
+.card{background:white;padding:22px;border-radius:12px;box-shadow:0 3px 15px #0000000c;margin-bottom:20px}
+label{display:block;font-weight:bold;margin:12px 0 6px}
+input,select{width:100%;padding:11px;border:1px solid #ccd4df;border-radius:6px;font-size:15px}
+input::placeholder{color:#a5aab3;opacity:1}
+button{background:#245a9c;color:white;border:0;border-radius:6px;padding:11px 16px;cursor:pointer;font-size:14px}
+button:hover{background:#193f70}
+.secondary{background:#e8eef7;color:#183e6b}
+.danger{background:#fbe9e9;color:#a52e2e}
+.function-row{display:grid;grid-template-columns:1fr 95px 40px;gap:9px;align-items:center;margin-bottom:9px}
+.function-row input{min-width:0}
+.function-row button{padding:10px 5px}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
+.controls{display:flex;flex-wrap:wrap;gap:10px;margin-top:15px}
+#graph{width:100%;height:500px}
+.result{display:none;background:#edf4fc;border-left:4px solid #245a9c;padding:15px;border-radius:7px;margin-top:15px;line-height:1.7;overflow-wrap:anywhere}
+.result.error{background:#fff0f0;border-color:#c64b4b}
+.small{font-size:13px;color:#68758a;line-height:1.5}
+footer{text-align:center;color:#7a8493;padding:25px;font-size:13px}
+@media(max-width:650px){
+ .grid{grid-template-columns:1fr}
+ .function-row{grid-template-columns:1fr 75px 36px}
+ #graph{height:390px}
+ .card{padding:16px}
+}
+</style>
+</head>
+<body>
+<header><a href="index.html" class="logo">CalcCentral</a><a href="index.html">Home</a></header>
+
+<main class="container">
+<div class="intro">
+<h1>Graphing Calculator</h1>
+<p>Plot mathematical functions, explore graphs and investigate calculus.</p>
+</div>
+
+<section class="card">
+<h2>1. Enter your functions</h2>
+<p class="small">Use x as your variable. Examples: x^2, sin(x), 2*x+3, sqrt(x), log(x). You can graph multiple functions together.</p>
+<div id="functions">
+<div class="function-row">
+<input class="function-input" value="x^2" aria-label="Function 1">
+<button class="secondary" onclick="plotGraph()">Plot</button>
+<button class="danger" onclick="removeFunction(this)" title="Remove function">×</button>
+</div>
+</div>
+<div class="controls">
+<button class="secondary" onclick="addFunction()">+ Add function</button>
+<button onclick="plotGraph()">Plot all functions</button>
+<button class="secondary" onclick="resetGraph()">Reset graph</button>
+</div>
+</section>
+
+<section class="card">
+<h2>2. Graph settings</h2>
+<div class="grid">
+<div><label for="xmin">Minimum x</label><input id="xmin" type="number" value="-10" step="any"></div>
+<div><label for="xmax">Maximum x</label><input id="xmax" type="number" value="10" step="any"></div>
+<div><label for="ymin">Minimum y</label><input id="ymin" type="number" placeholder="Automatic" step="any"></div>
+<div><label for="ymax">Maximum y</label><input id="ymax" type="number" placeholder="Automatic" step="any"></div>
+</div>
+<p class="small">You can also zoom and pan directly on the graph.</p>
+</section>
+
+<section class="card">
+<h2>3. Interactive graph</h2>
+<div id="graph"></div>
+<p class="small">Select the graph's zoom, pan and reset controls to explore your functions.</p>
+</section>
+
+<section class="card">
+<h2>4. Calculus tools</h2>
+<p class="small">Choose a function from the list above. Numerical calculations are performed using approximations.</p>
+
+<label for="calculusFunction">Function</label>
+<select id="calculusFunction"></select>
+
+<div class="grid">
+<div>
+<label for="calculusX">x-value</label>
+<input id="calculusX" type="number" value="2" step="any">
+</div>
+<div>
+<label for="integralA">Integral lower limit (a)</label>
+<input id="integralA" type="number" value="0" step="any">
+</div>
+<div>
+<label for="integralB">Integral upper limit (b)</label>
+<input id="integralB" type="number" value="2" step="any">
+</div>
+<div>
+<label for="calculusStep">Numerical precision step</label>
+<input id="calculusStep" type="number" value="0.0001" min="0.00000001" step="any">
+</div>
+</div>
+
+<div class="controls">
+<button onclick="calculateValue()">Evaluate f(x)</button>
+<button onclick="calculateDerivative()">First derivative</button>
+<button onclick="calculateSecondDerivative()">Second derivative</button>
+<button onclick="calculateIntegral()">Definite integral</button>
+<button onclick="calculateTangent()">Show tangent</button>
+<button class="secondary" onclick="findRoots()">Estimate roots</button>
+<button class="secondary" onclick="findTurningPoints()">Estimate turning points</button>
+</div>
+<div id="calculusResult" class="result" aria-live="polite"></div>
+</section>
+</main>
+
+<footer>© 2027 CalcCentral. All rights reserved.</footer>
+
+<script>
+let lastTraces = [];
+let tangentTrace = null;
+
+function getExpressions(){
+ return [...document.querySelectorAll(".function-input")]
+  .map(input=>input.value.trim())
+  .filter(value=>value.length>0);
+}
+
+function addFunction(){
+ const row=document.createElement("div");
+ row.className="function-row";
+ row.innerHTML='<input class="function-input" placeholder="Enter a function, e.g. sin(x)" aria-label="Additional function"><button class="secondary" onclick="plotGraph()">Plot</button><button class="danger" onclick="removeFunction(this)" title="Remove function">×</button>';
+ document.getElementById("functions").appendChild(row);
+ updateFunctionSelect();
+}
+
+function removeFunction(button){
+ const rows=document.querySelectorAll(".function-row");
+ if(rows.length<=1)return;
+ button.parentElement.remove();
+ updateFunctionSelect();
+ plotGraph();
+}
+
+function updateFunctionSelect(){
+ const select=document.getElementById("calculusFunction");
+ const previous=select.value;
+ select.innerHTML="";
+ getExpressions().forEach((expression,index)=>{
+  const option=document.createElement("option");
+  option.value=String(index);
+  option.textContent="f"+(index+1)+"(x) = "+expression;
+  select.appendChild(option);
+ });
+ if(previous<select.options.length)select.value=previous;
+}
+
+function compileSelected(){
+ const expressions=getExpressions();
+ const index=Number(document.getElementById("calculusFunction").value);
+ if(!expressions.length||!expressions[index])throw Error("Please enter a function first.");
+ return {expression:expressions[index],compiled:math.compile(expressions[index])};
+}
+
+function evaluate(compiled,x){
+ const y=compiled.evaluate({x});
+ if(typeof y!=="number"||!Number.isFinite(y))return null;
+ return y;
+}
+
+function getRange(){
+ const xmin=Number(document.getElementById("xmin").value);
+ const xmax=Number(document.getElementById("xmax").value);
+ if(!Number.isFinite(xmin)||!Number.isFinite(xmax)||xmin>=xmax)throw Error("Enter a valid x-range. The minimum must be smaller than the maximum.");
+ return {xmin,xmax};
+}
+
+function plotGraph(){
+ try{
+  const expressions=getExpressions();
+  if(!expressions.length)throw Error("Please enter at least one function.");
+  const {xmin,xmax}=getRange();
+  const traces=[];
+  const count=900;
+  expressions.forEach((expression,index)=>{
+   const compiled=math.compile(expression);
+   const x=[],y=[];
+   for(let i=0;i<=count;i++){
+    const value=xmin+(xmax-xmin)*i/count;
+    x.push(value);
+    y.push(evaluate(compiled,value));
+   }
+   traces.push({x,y,type:"scatter",mode:"lines",name:"f"+(index+1)+": "+expression,connectgaps:false});
+  });
+  lastTraces=traces;
+  const yminField=document.getElementById("ymin").value;
+  const ymaxField=document.getElementById("ymax").value;
+  const layout={
+   title:"Function graph",
+   xaxis:{title:"x",zeroline:true,gridcolor:"#e3e8ef"},
+   yaxis:{title:"y",zeroline:true,gridcolor:"#e3e8ef"},
+   paper_bgcolor:"#ffffff",
+   plot_bgcolor:"#ffffff",
+   margin:{l:55,r:20,t:50,b:55},
+   showlegend:true
+  };
+  if(yminField!==""&&Number.isFinite(Number(yminField)))layout.yaxis.range=[Number(yminField),Number(ymaxField)];
+  Plotly.newPlot("graph",traces,layout,{responsive:true,displaylogo:false});
+  updateFunctionSelect();
+ }catch(error){showResult(error.message,true)}
+}
+
+function resetGraph(){
+ document.getElementById("xmin").value=-10;
+ document.getElementById("xmax").value=10;
+ document.getElementById("ymin").value="";
+ document.getElementById("ymax").value="";
+ plotGraph();
+}
+
+function showResult(message,error=false){
+ const box=document.getElementById("calculusResult");
+ box.textContent=message;
+ box.style.display="block";
+ box.classList.toggle("error",error);
+}
+
+function getX(){
+ const value=document.getElementById("calculusX").value;
+ if(value.trim()==="")throw Error("Please enter an x-value.");
+ const x=Number(value);
+ if(!Number.isFinite(x))throw Error("Please enter a valid x-value.");
+ return x;
+}
+
+function getStep(){
+ const h=Number(document.getElementById("calculusStep").value);
+ if(!Number.isFinite(h)||h<=0||h>0.1)throw Error("Choose a positive step no larger than 0.1.");
+ return h;
+}
+
+function derivative(compiled,x,h){
+ const a=evaluate(compiled,x+h);
+ const b=evaluate(compiled,x-h);
+ if(a===null||b===null)throw Error("The function cannot be evaluated near this x-value.");
+ return (a-b)/(2*h);
+}
+
+function calculateValue(){
+ try{
+  const {expression,compiled}=compileSelected();
+  const x=getX(),y=evaluate(compiled,x);
+  if(y===null)throw Error("The function is undefined at this x-value.");
+  showResult("For f(x) = "+expression+", f("+x+") = "+y);
+ }catch(e){showResult(e.message,true)}
+}
+
+function calculateDerivative(){
+ try{
+  const {expression,compiled}=compileSelected();
+  const x=getX(),h=getStep();
+  const y=derivative(compiled,x,h);
+  showResult("For f(x) = "+expression+":<br>f'("+x+") ≈ "+y.toPrecision(10),false);
+  document.getElementById("calculusResult").innerHTML="For f(x) = "+expression+":<br><strong>f'("+x+") ≈ "+y.toPrecision(10)+"</strong><br><span class='small'>Estimated using the central difference method.</span>";
+ }catch(e){showResult(e.message,true)}
+}
+
+function calculateSecondDerivative(){
+ try{
+  const {expression,compiled}=compileSelected();
+  const x=getX(),h=getStep();
+  const a=evaluate(compiled,x+h),b=evaluate(compiled,x),c=evaluate(compiled,x-h);
+  if(a===null||b===null||c===null)throw Error("The function cannot be evaluated near this x-value.");
+  const result=(a-2*b+c)/(h*h);
+  document.getElementById("calculusResult").innerHTML="For f(x) = "+expression+":<br><strong>f''("+x+") ≈ "+result.toPrecision(10)+"</strong><br><span class='small'>Estimated using the central second-difference method.</span>";
+  document.getElementById("calculusResult").style.display="block";
+  document.getElementById("calculusResult").classList.remove("error");
+ }catch(e){showResult(e.message,true)}
+}
+
+function calculateIntegral(){
+ try{
+  const {expression,compiled}=compileSelected();
+  const a=Number(document.getElementById("integralA").value);
+  const b=Number(document.getElementById("integralB").value);
+  if(!Number.isFinite(a)||!Number.isFinite(b))throw Error("Enter valid integral limits.");
+  if(a===b){showResult("The definite integral is 0.");return}
+  const n=2000;
+  const step=(b-a)/n;
+  let sum=evaluate(compiled,a)+evaluate(compiled,b);
+  if(!Number.isFinite(sum))throw Error("The function is undefined at an integration limit.");
+  for(let i=1;i<n;i++){
+   const y=evaluate(compiled,a+i*step);
+   if(y===null)throw Error("The function is undefined within the integration interval.");
+   sum+=(i%2===0?2:4)*y;
+  }
+  const result=sum*step/3;
+  showResult("For f(x) = "+expression+":<br>∫ from "+a+" to "+b+" f(x) dx ≈ "+result.toPrecision(10)+"<br><span class='small'>Estimated using Simpson's rule. The result is a signed area.</span>");
+ }catch(e){showResult(e.message,true)}
+}
+
+function calculateTangent(){
+ try{
+  const {expression,compiled}=compileSelected();
+  const x0=getX(),h=getStep();
+  const y0=evaluate(compiled,x0);
+  if(y0===null)throw Error("The function is undefined at this x-value.");
+  const slope=derivative(compiled,x0,h);
+  const range=getRange();
+  const x=[range.xmin,range.xmax];
+  const y=x.map(v=>y0+slope*(v-x0));
+  plotGraph();
+  Plotly.addTraces("graph",[
+   {x,y,type:"scatter",mode:"lines",name:"Tangent at x = "+x0,line:{dash:"dash"}},
+   {x:[x0],y:[y0],type:"scatter",mode:"markers",name:"Point of tangency",marker:{size:9}}
+  ]);
+  showResult("Tangent to f(x) = "+expression+" at x = "+x0+":<br>Gradient ≈ "+slope.toPrecision(8)+"<br>Equation: y = "+slope.toPrecision(8)+"(x − "+x0+") + "+y0.toPrecision(8));
+ }catch(e){showResult(e.message,true)}
+}
+
+function findRoots(){
+ try{
+  const {expression,compiled}=compileSelected();
+  const {xmin,xmax}=getRange();
+  const roots=[];
+  const count=3000;
+  let px=xmin,py=evaluate(compiled,px);
+  for(let i=1;i<=count;i++){
+   const x=xmin+(xmax-xmin)*i/count;
+   const y=evaluate(compiled,x);
+   if(py!==null&&y!==null){
+    if(py===0)roots.push(px);
+    else if(py*y<0){
+     let lo=px,hi=x,flo=py;
+     for(let j=0;j<55;j++){
+      const mid=(lo+hi)/2,fmid=evaluate(compiled,mid);
+      if(fmid===null)break;
+      if(flo*fmid<=0)hi=mid;
+      else{lo=mid;flo=fmid}
+     }
+     roots.push((lo+hi)/2);
+    }
+   }
+   px=x;py=y;
+  }
+  const unique=roots.filter((r,i)=>i===0||Math.abs(r-roots[i-1])>1e-5);
+  showResult(unique.length?"Approximate roots of "+expression+":<br>"+unique.map(r=>"x ≈ "+r.toFixed(7)).join("<br>"):"No roots found in the selected x-range. Tangential roots may not be detected.");
+ }catch(e){showResult(e.message,true)}
+}
+
+function findTurningPoints(){
+ try{
+  const {expression,compiled}=compileSelected();
+  const {xmin,xmax}=getRange();
+  const points=[];
+  const count=3000;
+  const h=0.0001;
+  let px=xmin,py=derivative(compiled,px,h);
+  for(let i=1;i<=count;i++){
+   const x=xmin+(xmax-xmin)*i/count;
+   const y=derivative(compiled,x,h);
+   if(Number.isFinite(py)&&Number.isFinite(y)&&py*y<0){
+    let lo=px,hi=x,flo=py;
+    for(let j=0;j<45;j++){
+     const mid=(lo+hi)/2,fmid=derivative(compiled,mid,h);
+     if(flo*fmid<=0)hi=mid;
+     else{lo=mid;flo=fmid}
+    }
+    const root=(lo+hi)/2;
+    const value=evaluate(compiled,root);
+    if(value!==null)points.push({x:root,y:value});
+   }
+   px=x;py=y;
+  }
+  const unique=points.filter((p,i)=>i===0||Math.abs(p.x-points[i-1].x)>1e-4);
+  showResult(unique.length?"Approximate stationary points of "+expression+":<br>"+unique.map(p=>"("+p.x.toFixed(6)+", "+p.y.toFixed(6)+")").join("<br>"):"No stationary points detected in this range.");
+ }catch(e){showResult(e.message,true)}
+}
+
+plotGraph();
+</script>
+</body>
+</html>

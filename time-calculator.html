@@ -1,0 +1,625 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="Free online time calculator. Calculate time durations, add or subtract time, convert time units and work out working hours.">
+<title>Time Calculator | CalcCentral</title>
+
+<style>
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background: #f4f6fa;
+    color: #25334a;
+}
+
+header {
+    background: #142b50;
+    color: white;
+    padding: 20px 7%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+header a {
+    color: white;
+    text-decoration: none;
+}
+
+.logo {
+    font-size: 24px;
+    font-weight: bold;
+}
+
+.container {
+    max-width: 900px;
+    margin: 35px auto;
+    padding: 0 20px;
+}
+
+.intro {
+    text-align: center;
+    margin-bottom: 25px;
+}
+
+.intro h1 {
+    color: #142b50;
+    margin-bottom: 10px;
+}
+
+.clock-illustration {
+    display: block;
+    width: 130px;
+    height: 130px;
+    margin: 20px auto;
+}
+
+.calculator {
+    background: white;
+    padding: 25px;
+    border-radius: 12px;
+    box-shadow: 0 3px 15px rgba(0,0,0,0.07);
+}
+
+.tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 25px;
+}
+
+.tab {
+    border: none;
+    background: #edf1f7;
+    color: #25334a;
+    padding: 11px 15px;
+    border-radius: 7px;
+    cursor: pointer;
+    font-size: 14px;
+}
+
+.tab.active {
+    background: #142b50;
+    color: white;
+}
+
+.panel {
+    display: none;
+}
+
+.panel.active {
+    display: block;
+}
+
+h2 {
+    color: #142b50;
+    margin-top: 0;
+}
+
+.description {
+    color: #68758a;
+    line-height: 1.5;
+}
+
+label {
+    display: block;
+    font-weight: bold;
+    margin: 17px 0 7px;
+}
+
+input, select {
+    width: 100%;
+    padding: 12px;
+    border: 1px solid #cbd3df;
+    border-radius: 6px;
+    font-size: 16px;
+    background: white;
+    color: #25334a;
+}
+
+input::placeholder {
+    color: #a5aab3;
+    opacity: 1;
+}
+
+input:focus, select:focus {
+    outline: 2px solid #9bb9e8;
+    border-color: #3869a8;
+}
+
+button.calculate {
+    margin-top: 22px;
+    width: 100%;
+    padding: 13px;
+    border: none;
+    border-radius: 7px;
+    background: #245a9c;
+    color: white;
+    font-size: 16px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+button.calculate:hover {
+    background: #193f70;
+}
+
+.result {
+    display: none;
+    margin-top: 22px;
+    padding: 17px;
+    border-radius: 8px;
+    background: #edf4fc;
+    border-left: 4px solid #245a9c;
+    line-height: 1.7;
+    overflow-wrap: anywhere;
+}
+
+.result strong {
+    color: #142b50;
+}
+
+.result.error {
+    background: #fff0f0;
+    border-left-color: #c64b4b;
+}
+
+.grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 15px;
+}
+
+.small-note {
+    font-size: 13px;
+    color: #68758a;
+    margin-top: 8px;
+}
+
+footer {
+    text-align: center;
+    padding: 25px;
+    color: #7a8493;
+    font-size: 13px;
+}
+
+@media (max-width: 600px) {
+    .grid {
+        grid-template-columns: 1fr;
+        gap: 0;
+    }
+
+    .calculator {
+        padding: 18px;
+    }
+
+    .tab {
+        flex-grow: 1;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <a href="index.html" class="logo">CalcCentral</a>
+    <a href="index.html">Home</a>
+</header>
+
+<div class="container">
+
+    <div class="intro">
+        <h1>Time Calculator</h1>
+        <p>Calculate time differences, add or subtract time, convert units and work out working hours.</p>
+
+        <svg class="clock-illustration" viewBox="0 0 140 140" xmlns="http://www.w3.org/2000/svg">
+            <circle cx="70" cy="70" r="59" fill="#eaf1fb"/>
+            <circle cx="70" cy="70" r="45" fill="white" stroke="#245a9c" stroke-width="5"/>
+            <g stroke="#142b50" stroke-width="3" stroke-linecap="round">
+                <path d="M70 32 V39"/>
+                <path d="M70 101 V108"/>
+                <path d="M32 70 H39"/>
+                <path d="M101 70 H108"/>
+            </g>
+            <path d="M70 70 L70 43" stroke="#142b50" stroke-width="5" stroke-linecap="round"/>
+            <path d="M70 70 L91 82" stroke="#245a9c" stroke-width="5" stroke-linecap="round"/>
+            <circle cx="70" cy="70" r="5" fill="#245a9c"/>
+            <path d="M102 25 L113 14" stroke="#245a9c" stroke-width="5" stroke-linecap="round"/>
+        </svg>
+    </div>
+
+    <div class="calculator">
+
+        <div class="tabs">
+            <button class="tab active" data-tab="duration">Time Duration</button>
+            <button class="tab" data-tab="add">Add Time</button>
+            <button class="tab" data-tab="subtract">Subtract Time</button>
+            <button class="tab" data-tab="convert">Conversion</button>
+            <button class="tab" data-tab="work">Work Hours</button>
+        </div>
+
+        <!-- TIME DURATION -->
+        <section class="panel active" id="duration">
+            <h2>Time Duration Calculator</h2>
+            <p class="description">Find the amount of time between two times. If the finishing time is earlier than the starting time, the calculator assumes the finish is on the following day.</p>
+
+            <div class="grid">
+                <div>
+                    <label for="durationStart">Starting time</label>
+                    <input type="time" id="durationStart">
+                </div>
+                <div>
+                    <label for="durationEnd">Finishing time</label>
+                    <input type="time" id="durationEnd">
+                </div>
+            </div>
+
+            <button class="calculate" onclick="calculateDuration()">Calculate Duration</button>
+            <div class="result" id="durationResult" aria-live="polite"></div>
+        </section>
+
+        <!-- ADD TIME -->
+        <section class="panel" id="add">
+            <h2>Add Time Calculator</h2>
+            <p class="description">Add hours, minutes and seconds to a starting time.</p>
+
+            <label for="addStart">Starting time</label>
+            <input type="time" id="addStart" value="09:00">
+
+            <div class="grid">
+                <div>
+                    <label for="addHours">Hours to add</label>
+                    <input type="number" id="addHours" min="0" step="1" placeholder="0">
+                </div>
+                <div>
+                    <label for="addMinutes">Minutes to add</label>
+                    <input type="number" id="addMinutes" min="0" step="1" placeholder="0">
+                </div>
+            </div>
+
+            <label for="addSeconds">Seconds to add</label>
+            <input type="number" id="addSeconds" min="0" step="1" placeholder="0">
+
+            <button class="calculate" onclick="calculateAdd()">Add Time</button>
+            <div class="result" id="addResult" aria-live="polite"></div>
+        </section>
+
+        <!-- SUBTRACT TIME -->
+        <section class="panel" id="subtract">
+            <h2>Subtract Time Calculator</h2>
+            <p class="description">Subtract hours, minutes and seconds from a starting time.</p>
+
+            <label for="subtractStart">Starting time</label>
+            <input type="time" id="subtractStart" value="12:00">
+
+            <div class="grid">
+                <div>
+                    <label for="subtractHours">Hours to subtract</label>
+                    <input type="number" id="subtractHours" min="0" step="1" placeholder="0">
+                </div>
+                <div>
+                    <label for="subtractMinutes">Minutes to subtract</label>
+                    <input type="number" id="subtractMinutes" min="0" step="1" placeholder="0">
+                </div>
+            </div>
+
+            <label for="subtractSeconds">Seconds to subtract</label>
+            <input type="number" id="subtractSeconds" min="0" step="1" placeholder="0">
+
+            <button class="calculate" onclick="calculateSubtract()">Subtract Time</button>
+            <div class="result" id="subtractResult" aria-live="polite"></div>
+        </section>
+
+        <!-- TIME CONVERSION -->
+        <section class="panel" id="convert">
+            <h2>Time Unit Converter</h2>
+            <p class="description">Convert between seconds, minutes, hours, days and weeks.</p>
+
+            <label for="convertValue">Enter an amount</label>
+            <input type="number" id="convertValue" min="0" step="any" placeholder="0">
+
+            <div class="grid">
+                <div>
+                    <label for="convertFrom">Convert from</label>
+                    <select id="convertFrom">
+                        <option value="second">Seconds</option>
+                        <option value="minute">Minutes</option>
+                        <option value="hour">Hours</option>
+                        <option value="day">Days</option>
+                        <option value="week">Weeks</option>
+                    </select>
+                </div>
+                <div>
+                    <label for="convertTo">Convert to</label>
+                    <select id="convertTo">
+                        <option value="minute">Minutes</option>
+                        <option value="second">Seconds</option>
+                        <option value="hour">Hours</option>
+                        <option value="day">Days</option>
+                        <option value="week">Weeks</option>
+                    </select>
+                </div>
+            </div>
+
+            <button class="calculate" onclick="calculateConversion()">Convert Time</button>
+            <div class="result" id="convertResult" aria-live="polite"></div>
+        </section>
+
+        <!-- WORK HOURS -->
+        <section class="panel" id="work">
+            <h2>Work Hours Calculator</h2>
+            <p class="description">Calculate the total time worked, with an optional unpaid break. An earlier finishing time is treated as the following day.</p>
+
+            <div class="grid">
+                <div>
+                    <label for="workStart">Start time</label>
+                    <input type="time" id="workStart">
+                </div>
+                <div>
+                    <label for="workEnd">Finish time</label>
+                    <input type="time" id="workEnd">
+                </div>
+            </div>
+
+            <label for="workBreak">Unpaid break (minutes)</label>
+            <input type="number" id="workBreak" min="0" step="1" placeholder="0">
+
+            <button class="calculate" onclick="calculateWork()">Calculate Work Hours</button>
+            <div class="result" id="workResult" aria-live="polite"></div>
+        </section>
+
+    </div>
+</div>
+
+<footer>
+    © 2027 CalcCentral. All rights reserved.
+</footer>
+
+<script>
+const tabButtons = document.querySelectorAll(".tab");
+const panels = document.querySelectorAll(".panel");
+
+tabButtons.forEach(button => {
+    button.addEventListener("click", () => {
+        tabButtons.forEach(tab => tab.classList.remove("active"));
+        panels.forEach(panel => panel.classList.remove("active"));
+
+        button.classList.add("active");
+        document.getElementById(button.dataset.tab).classList.add("active");
+    });
+});
+
+function showResult(id, content, error = false) {
+    const box = document.getElementById(id);
+    box.innerHTML = content;
+    box.style.display = "block";
+    box.classList.toggle("error", error);
+}
+
+function hideResult(id) {
+    document.getElementById(id).style.display = "none";
+}
+
+function getTimeMinutes(value) {
+    if (!value) return null;
+    const parts = value.split(":").map(Number);
+    return parts[0] * 60 + parts[1];
+}
+
+function formatTime(totalSeconds) {
+    const days = Math.floor(totalSeconds / 86400);
+    const remaining = ((totalSeconds % 86400) + 86400) % 86400;
+    const hours = Math.floor(remaining / 3600);
+    const minutes = Math.floor((remaining % 3600) / 60);
+    const seconds = remaining % 60;
+
+    const time = String(hours).padStart(2, "0") + ":" +
+        String(minutes).padStart(2, "0") + ":" +
+        String(seconds).padStart(2, "0");
+
+    let dayText = "";
+    if (days > 0) dayText = " (+" + days + " day" + (days === 1 ? "" : "s") + ")";
+    if (days < 0) dayText = " (" + days + " day" + (days === -1 ? "" : "s") + ")";
+
+    return time + dayText;
+}
+
+function formatDuration(totalSeconds) {
+    const hours = Math.floor(totalSeconds / 3600);
+    const minutes = Math.floor((totalSeconds % 3600) / 60);
+    const seconds = totalSeconds % 60;
+
+    return hours + " hours, " + minutes + " minutes, " + seconds + " seconds";
+}
+
+function validNonNegativeInteger(id) {
+    const field = document.getElementById(id);
+    const value = field.value === "" ? 0 : Number(field.value);
+
+    if (!Number.isSafeInteger(value) || value < 0) {
+        return null;
+    }
+
+    return value;
+}
+
+// TIME DURATION
+function calculateDuration() {
+    const start = getTimeMinutes(document.getElementById("durationStart").value);
+    const end = getTimeMinutes(document.getElementById("durationEnd").value);
+
+    if (start === null || end === null) {
+        showResult("durationResult", "Please enter both a starting time and a finishing time.", true);
+        return;
+    }
+
+    let difference = end - start;
+    let overnight = false;
+
+    if (difference < 0) {
+        difference += 1440;
+        overnight = true;
+    }
+
+    const hours = Math.floor(difference / 60);
+    const minutes = difference % 60;
+    const totalSeconds = difference * 60;
+
+    showResult("durationResult",
+        "<strong>Time between:</strong> " + hours + " hours and " + minutes + " minutes<br>" +
+        "<strong>Total minutes:</strong> " + difference + "<br>" +
+        "<strong>Total seconds:</strong> " + totalSeconds +
+        (overnight ? "<br><span class='small-note'>The finishing time was treated as the following day.</span>" : "")
+    );
+}
+
+// ADD OR SUBTRACT TIME
+function calculateTimeChange(direction) {
+    const isAdd = direction === 1;
+    const prefix = isAdd ? "add" : "subtract";
+    const resultId = isAdd ? "addResult" : "subtractResult";
+
+    const start = getTimeMinutes(document.getElementById(prefix + "Start").value);
+
+    if (start === null) {
+        showResult(resultId, "Please enter a starting time.", true);
+        return;
+    }
+
+    const hours = validNonNegativeInteger(prefix + "Hours");
+    const minutes = validNonNegativeInteger(prefix + "Minutes");
+    const seconds = validNonNegativeInteger(prefix + "Seconds");
+
+    if (hours === null || minutes === null || seconds === null) {
+        showResult(resultId, "Please enter valid, non-negative whole numbers.", true);
+        return;
+    }
+
+    const startSeconds = start * 60;
+    const changeSeconds = hours * 3600 + minutes * 60 + seconds;
+    const resultSeconds = startSeconds + direction * changeSeconds;
+
+    const dayOffset = Math.floor(resultSeconds / 86400);
+    const remaining = ((resultSeconds % 86400) + 86400) % 86400;
+
+    const hh = Math.floor(remaining / 3600);
+    const mm = Math.floor((remaining % 3600) / 60);
+    const ss = remaining % 60;
+
+    const formatted = String(hh).padStart(2, "0") + ":" +
+        String(mm).padStart(2, "0") + ":" +
+        String(ss).padStart(2, "0");
+
+    let dayText = "Same day";
+    if (dayOffset > 0) {
+        dayText = dayOffset + " day" + (dayOffset === 1 ? "" : "s") + " later";
+    } else if (dayOffset < 0) {
+        dayText = Math.abs(dayOffset) + " day" + (dayOffset === -1 ? "" : "s") + " earlier";
+    }
+
+    showResult(resultId,
+        "<strong>Resulting time:</strong> " + formatted + "<br>" +
+        "<strong>Day:</strong> " + dayText
+    );
+}
+
+function calculateAdd() {
+    calculateTimeChange(1);
+}
+
+function calculateSubtract() {
+    calculateTimeChange(-1);
+}
+
+// TIME CONVERSION
+function calculateConversion() {
+    const field = document.getElementById("convertValue");
+    const value = Number(field.value);
+
+    if (field.value.trim() === "" || !Number.isFinite(value) || value < 0) {
+        showResult("convertResult", "Please enter a valid, non-negative amount.", true);
+        return;
+    }
+
+    const factors = {
+        second: 1,
+        minute: 60,
+        hour: 3600,
+        day: 86400,
+        week: 604800
+    };
+
+    const names = {
+        second: "seconds",
+        minute: "minutes",
+        hour: "hours",
+        day: "days",
+        week: "weeks"
+    };
+
+    const from = document.getElementById("convertFrom").value;
+    const to = document.getElementById("convertTo").value;
+
+    const result = value * factors[from] / factors[to];
+
+    showResult("convertResult",
+        "<strong>Conversion result:</strong> " +
+        Number(result.toPrecision(12)).toLocaleString("en-AU") + " " + names[to] + "<br>" +
+        "<strong>Original amount:</strong> " + value.toLocaleString("en-AU") + " " + names[from]
+    );
+}
+
+// WORK HOURS
+function calculateWork() {
+    const start = getTimeMinutes(document.getElementById("workStart").value);
+    const end = getTimeMinutes(document.getElementById("workEnd").value);
+    const breakMinutes = validNonNegativeInteger("workBreak");
+
+    if (start === null || end === null) {
+        showResult("workResult", "Please enter both a starting time and finishing time.", true);
+        return;
+    }
+
+    if (breakMinutes === null) {
+        showResult("workResult", "Please enter a valid, non-negative whole number for the break.", true);
+        return;
+    }
+
+    let duration = end - start;
+    let overnight = false;
+
+    if (duration < 0) {
+        duration += 1440;
+        overnight = true;
+    }
+
+    if (breakMinutes > duration) {
+        showResult("workResult", "The unpaid break cannot be longer than the total shift.", true);
+        return;
+    }
+
+    const paidMinutes = duration - breakMinutes;
+    const hours = Math.floor(paidMinutes / 60);
+    const minutes = paidMinutes % 60;
+    const decimalHours = paidMinutes / 60;
+
+    showResult("workResult",
+        "<strong>Total shift:</strong> " + Math.floor(duration / 60) + " hours and " + (duration % 60) + " minutes<br>" +
+        "<strong>Unpaid break:</strong> " + breakMinutes + " minutes<br>" +
+        "<strong>Paid working time:</strong> " + hours + " hours and " + minutes + " minutes<br>" +
+        "<strong>Decimal hours:</strong> " + decimalHours.toFixed(2) + " hours" +
+        (overnight ? "<br><span class='small-note'>The shift was treated as finishing the following day.</span>" : "")
+    );
+}
+</script>
+
+</body>
+</html>

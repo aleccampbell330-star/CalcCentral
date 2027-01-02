@@ -120,6 +120,13 @@ h2 { margin-top: 0; }
   padding: 11px 5px;
   border: 1px solid #b8c5d8;
   border-radius: 6px;
+  background: white;
+  color: #17243a;
+}
+
+.fraction input::placeholder {
+  color: #a5aab3;
+  opacity: 1;
 }
 
 .fraction-line {
@@ -245,41 +252,41 @@ You can use x in both numerators and denominators.
 
 <section id="fractionMode" class="panel">
 
-  <h2>Calculate fractions</h2>
+<h2>Calculate fractions</h2>
 
-  <p class="hint">
-    Enter the numerator and denominator of each fraction.
-  </p>
+<p class="hint">
+Enter the numerator and denominator of each fraction.
+</p>
 
-  <div class="fraction-row">
+<div class="fraction-row">
 
-    <div class="fraction">
-      <input id="fa" value="0" aria-label="First numerator">
-      <div class="fraction-line"></div>
-      <input id="fb" value="0" aria-label="First denominator">
-    </div>
-
-    <select id="fractionOperation" class="operator" aria-label="Operation">
-      <option value="+">+</option>
-      <option value="-">−</option>
-      <option value="*">×</option>
-      <option value="/">÷</option>
-    </select>
-
-    <div class="fraction">
-      <input id="fc" value="0" aria-label="Second numerator">
-      <div class="fraction-line"></div>
-      <input id="fd" value="0" aria-label="Second denominator">
-    </div>
-
+  <div class="fraction">
+    <input id="fa" placeholder="0" aria-label="First numerator" inputmode="decimal">
+    <div class="fraction-line"></div>
+    <input id="fb" placeholder="0" aria-label="First denominator" inputmode="decimal">
   </div>
 
-  <div class="actions">
-    <button onclick="calculateFraction()">Calculate</button>
-    <button onclick="resetFraction()">Reset</button>
+  <select id="fractionOperation" class="operator" aria-label="Operation">
+    <option value="+">+</option>
+    <option value="-">−</option>
+    <option value="*">×</option>
+    <option value="/">÷</option>
+  </select>
+
+  <div class="fraction">
+    <input id="fc" placeholder="0" aria-label="Second numerator" inputmode="decimal">
+    <div class="fraction-line"></div>
+    <input id="fd" placeholder="0" aria-label="Second denominator" inputmode="decimal">
   </div>
 
-  <div id="fractionResult" class="result hidden" aria-live="polite"></div>
+</div>
+
+<div class="actions">
+  <button onclick="calculateFraction()">Calculate</button>
+  <button onclick="resetFraction()">Reset</button>
+</div>
+
+<div id="fractionResult" class="result hidden" aria-live="polite"></div>
 
 </section>
 
@@ -287,36 +294,32 @@ You can use x in both numerators and denominators.
 
 <section id="equationMode" class="panel hidden">
 
-  <h2>Solve an equation for x</h2>
+<h2>Solve an equation for x</h2>
 
-  <p class="hint">
-    Build an equation using as many fractions as you need.
-    Enter expressions such as x+2, 3x-1, 2 or x-4.
-    You can include x in either the numerator or denominator.
-  </p>
+<p class="hint">
+Build an equation using as many fractions as you need.
+Enter expressions such as x+2, 3x-1, 2 or x-4.
+You can include x in either the numerator or denominator.
+</p>
 
-  <div class="side-title">Left side</div>
+<div class="side-title">Left side</div>
+<div id="leftTerms"></div>
+<button onclick="addTerm('left')">+ Add fraction</button>
 
-  <div id="leftTerms"></div>
+<div class="equation">
+  <span class="equals">=</span>
+</div>
 
-  <button onclick="addTerm('left')">+ Add fraction</button>
+<div class="side-title">Right side</div>
+<div id="rightTerms"></div>
+<button onclick="addTerm('right')">+ Add fraction</button>
 
-  <div class="equation">
-    <span class="equals">=</span>
-  </div>
+<div class="actions">
+  <button onclick="solveEquation()">Solve for x</button>
+  <button onclick="resetEquation()">Reset equation</button>
+</div>
 
-  <div class="side-title">Right side</div>
-
-  <div id="rightTerms"></div>
-
-  <button onclick="addTerm('right')">+ Add fraction</button>
-
-  <div class="actions">
-    <button onclick="solveEquation()">Solve for x</button>
-    <button onclick="resetEquation()">Reset equation</button>
-  </div>
-
-  <div id="equationResult" class="result hidden" aria-live="polite"></div>
+<div id="equationResult" class="result hidden" aria-live="polite"></div>
 
 </section>
 
@@ -325,6 +328,8 @@ You can use x in both numerators and denominators.
 <footer>© CalcCentral</footer>
 
 <script>
+
+// SWITCH BETWEEN MODES
 
 function showMode(mode) {
   document.getElementById("fractionMode").classList.toggle("hidden", mode !== "fraction");
@@ -347,7 +352,7 @@ function calculateFraction() {
 
   try {
     if (![a,b,c,d].every(v => /^-?\d+(\.\d+)?$/.test(v))) {
-      throw new Error("Please enter valid numbers in all four boxes.");
+      throw new Error("Please enter a number in every box.");
     }
 
     if (Number(b) === 0 || Number(d) === 0) {
@@ -376,10 +381,10 @@ function calculateFraction() {
 }
 
 function resetFraction() {
-  document.getElementById("fa").value = "0";
-  document.getElementById("fb").value = "0";
-  document.getElementById("fc").value = "0";
-  document.getElementById("fd").value = "0";
+  ["fa", "fb", "fc", "fd"].forEach(id => {
+    document.getElementById(id).value = "";
+  });
+
   document.getElementById("fractionOperation").value = "+";
   document.getElementById("fractionResult").classList.add("hidden");
 }
@@ -387,7 +392,7 @@ function resetFraction() {
 
 // EQUATION BUILDER
 
-function addTerm(side, operation = "+", numerator = "0", denominator = "0") {
+function addTerm(side, operation = "+") {
 
   const container = document.getElementById(side + "Terms");
   const id = container.querySelectorAll(".term").length;
@@ -421,8 +426,7 @@ function addTerm(side, operation = "+", numerator = "0", denominator = "0") {
 
   const top = document.createElement("input");
   top.className = "numerator";
-  top.value = numerator;
-  top.placeholder = "Numerator";
+  top.placeholder = "0";
   top.setAttribute("aria-label", side + " numerator");
 
   const line = document.createElement("div");
@@ -430,8 +434,7 @@ function addTerm(side, operation = "+", numerator = "0", denominator = "0") {
 
   const bottom = document.createElement("input");
   bottom.className = "denominator";
-  bottom.value = denominator;
-  bottom.placeholder = "Denominator";
+  bottom.placeholder = "0";
   bottom.setAttribute("aria-label", side + " denominator");
 
   fraction.append(top, line, bottom);
@@ -452,6 +455,8 @@ function addTerm(side, operation = "+", numerator = "0", denominator = "0") {
   container.appendChild(term);
 }
 
+
+// KEEP TERM OPERATORS CORRECT WHEN REMOVING FRACTIONS
 
 function renumberTerms(side) {
   const terms = [...document.querySelectorAll("#" + side + "Terms .term")];
@@ -491,7 +496,7 @@ function renumberTerms(side) {
 }
 
 
-// EQUATION SOLVER
+// READ FRACTION TERMS
 
 function readSide(side) {
   const terms = [...document.querySelectorAll("#" + side + "Terms .term")];
@@ -515,7 +520,7 @@ function readSide(side) {
     validateExpression(numerator);
     validateExpression(denominator);
 
-    denominators.push(denominator);
+    denominators.push(prepareExpression(denominator));
 
     const fraction = `((${prepareExpression(numerator)})/(${prepareExpression(denominator)}))`;
 
@@ -529,6 +534,8 @@ function readSide(side) {
   return { expression, denominators };
 }
 
+
+// CHECK EXPRESSION INPUT
 
 function validateExpression(value) {
   if (value.length > 100) {
@@ -551,6 +558,7 @@ function validateExpression(value) {
 
   for (const char of value) {
     if (char === "(") brackets.push(char);
+
     if (char === ")") {
       if (!brackets.length) throw new Error("Please check your brackets.");
       brackets.pop();
@@ -563,6 +571,8 @@ function validateExpression(value) {
 }
 
 
+// PREPARE MATHEMATICAL EXPRESSIONS
+
 function prepareExpression(value) {
   return value
     .replace(/\s+/g, "")
@@ -573,6 +583,8 @@ function prepareExpression(value) {
     .replace(/\)(x|\d)/g, ")*$1");
 }
 
+
+// SOLVE EQUATION
 
 function solveEquation() {
   const result = document.getElementById("equationResult");
@@ -585,10 +597,7 @@ function solveEquation() {
     const left = readSide("left");
     const right = readSide("right");
 
-    const leftExpression = left.expression;
-    const rightExpression = right.expression;
-    const difference = `(${leftExpression})-(${rightExpression})`;
-
+    const difference = `(${left.expression})-(${right.expression})`;
     const simplified = nerdamer(difference).text();
 
     if (!simplified.includes("x")) {
@@ -607,8 +616,7 @@ function solveEquation() {
       throw new Error("No solutions were found. Check the equation or try a simpler expression.");
     }
 
-    const allDenominators = [...left.denominators, ...right.denominators]
-      .map(prepareExpression);
+    const allDenominators = [...left.denominators, ...right.denominators];
 
     const accepted = [];
     const rejected = [];
@@ -648,11 +656,11 @@ function solveEquation() {
       if (!invalid) {
         try {
           const leftValue = Number(
-            nerdamer(leftExpression).evaluate({x: numeric}).text()
+            nerdamer(left.expression).evaluate({x: numeric}).text()
           );
 
           const rightValue = Number(
-            nerdamer(rightExpression).evaluate({x: numeric}).text()
+            nerdamer(right.expression).evaluate({x: numeric}).text()
           );
 
           if (!Number.isFinite(leftValue) ||
@@ -674,7 +682,7 @@ function solveEquation() {
     });
 
     let html = `<strong>Equation</strong>
-      <div class="result-line">${escapeHTML(leftExpression)} = ${escapeHTML(rightExpression)}</div>
+      <div class="result-line">${escapeHTML(left.expression)} = ${escapeHTML(right.expression)}</div>
       <div class="result-line"><strong>Simplified equation:</strong>
       ${escapeHTML(simplified)} = 0</div>`;
 
@@ -709,18 +717,20 @@ function solveEquation() {
 }
 
 
-// RESET FUNCTIONS
+// RESET EQUATION
 
 function resetEquation() {
   document.getElementById("leftTerms").innerHTML = "";
   document.getElementById("rightTerms").innerHTML = "";
 
-  addTerm("left", "+", "0", "0");
-  addTerm("right", "+", "0", "0");
+  addTerm("left");
+  addTerm("right");
 
   document.getElementById("equationResult").classList.add("hidden");
 }
 
+
+// DISPLAY ERRORS
 
 function showError(element, error) {
   element.innerHTML = `<strong>Check your input</strong>
@@ -728,6 +738,8 @@ function showError(element, error) {
   element.classList.remove("hidden");
 }
 
+
+// PREVENT HTML FROM BEING ENTERED AS OUTPUT
 
 function escapeHTML(value) {
   return String(value).replace(/[&<>"']/g, char => ({
@@ -740,7 +752,7 @@ function escapeHTML(value) {
 }
 
 
-// INITIAL DEFAULTS
+// INITIALISE EMPTY FIELDS WITH GREY ZERO PLACEHOLDERS
 
 resetEquation();
 

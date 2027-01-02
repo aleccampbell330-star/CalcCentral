@@ -1,0 +1,483 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Age Calculator - CalcCentral</title>
+<meta name="description" content="Calculate your exact age in years, months and days. Find your next birthday, total days lived and the weekday you were born.">
+
+<style>
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  background: #f5f7fb;
+  color: #202b3c;
+}
+
+header {
+  background: #142b50;
+  color: white;
+  padding: 20px 7%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+header a {
+  color: white;
+  text-decoration: none;
+}
+
+.logo {
+  font-size: 24px;
+  font-weight: bold;
+}
+
+main {
+  max-width: 850px;
+  margin: 40px auto;
+  padding: 0 20px;
+}
+
+.intro {
+  text-align: center;
+  margin-bottom: 30px;
+}
+
+.calendar-illustration {
+  width: 130px;
+  height: 115px;
+  margin-bottom: 12px;
+}
+
+h1 {
+  color: #142b50;
+  font-size: 34px;
+  margin: 5px 0 10px;
+}
+
+.intro p {
+  color: #68768b;
+  line-height: 1.6;
+}
+
+.calculator, .results {
+  background: white;
+  padding: 28px;
+  border-radius: 15px;
+  box-shadow: 0 4px 18px rgba(20,43,80,0.07);
+  margin-bottom: 22px;
+}
+
+.calculator h2, .results h2 {
+  color: #142b50;
+  margin-top: 0;
+}
+
+label {
+  display: block;
+  font-weight: bold;
+  margin-bottom: 10px;
+}
+
+input {
+  width: 100%;
+  padding: 14px;
+  border: 1px solid #cbd3df;
+  border-radius: 8px;
+  font-size: 16px;
+  background: white;
+  color: #202b3c;
+}
+
+input:focus {
+  outline: none;
+  border-color: #315f9e;
+  box-shadow: 0 0 0 3px rgba(49,95,158,0.12);
+}
+
+.buttons {
+  display: flex;
+  gap: 12px;
+  margin-top: 20px;
+}
+
+button {
+  padding: 13px 20px;
+  border: none;
+  border-radius: 8px;
+  font-size: 15px;
+  cursor: pointer;
+}
+
+.calculate-button {
+  background: #315f9e;
+  color: white;
+}
+
+.calculate-button:hover {
+  background: #244b7e;
+}
+
+.clear-button {
+  background: #e9edf3;
+  color: #34445d;
+}
+
+.results {
+  display: none;
+}
+
+.age-highlight {
+  background: #f0f5fc;
+  border-left: 4px solid #315f9e;
+  padding: 20px;
+  border-radius: 9px;
+  margin-bottom: 20px;
+}
+
+.age-highlight p {
+  color: #68768b;
+  margin: 0 0 8px;
+}
+
+.age-number {
+  color: #142b50;
+  font-size: 28px;
+  font-weight: bold;
+  line-height: 1.5;
+}
+
+.result-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 14px;
+}
+
+.result-item {
+  background: #f7f9fc;
+  padding: 18px;
+  border-radius: 9px;
+}
+
+.result-item p {
+  color: #758197;
+  font-size: 13px;
+  margin: 0 0 8px;
+}
+
+.result-item strong {
+  color: #142b50;
+  font-size: 19px;
+}
+
+.error {
+  display: none;
+  color: #b42318;
+  background: #fff0ee;
+  padding: 12px;
+  border-radius: 8px;
+  margin-top: 15px;
+}
+
+footer {
+  text-align: center;
+  color: #8791a1;
+  padding: 35px 15px;
+  font-size: 13px;
+}
+
+@media (max-width: 550px) {
+  main {
+    margin-top: 25px;
+  }
+
+  .calculator, .results {
+    padding: 20px;
+  }
+
+  .result-grid {
+    grid-template-columns: 1fr;
+  }
+
+  h1 {
+    font-size: 28px;
+  }
+
+  .buttons {
+    flex-direction: column;
+  }
+
+  .buttons button {
+    width: 100%;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <a href="index.html" class="logo">CalcCentral</a>
+  <a href="index.html">Home</a>
+</header>
+
+<main>
+
+  <section class="intro">
+
+    <svg class="calendar-illustration" viewBox="0 0 140 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <rect x="17" y="20" width="106" height="88" rx="10" fill="#dce8f7" stroke="#315f9e" stroke-width="3"/>
+      <path d="M17 43H123" stroke="#315f9e" stroke-width="3"/>
+      <path d="M43 12V29 M97 12V29" stroke="#315f9e" stroke-width="6" stroke-linecap="round"/>
+      <rect x="34" y="56" width="15" height="13" rx="3" fill="#91afd3"/>
+      <rect x="62" y="56" width="15" height="13" rx="3" fill="#91afd3"/>
+      <rect x="90" y="56" width="15" height="13" rx="3" fill="#91afd3"/>
+      <rect x="34" y="80" width="15" height="13" rx="3" fill="#91afd3"/>
+      <rect x="62" y="80" width="15" height="13" rx="3" fill="#315f9e"/>
+      <path d="M90 86L96 92L108 77" stroke="#315f9e" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg>
+
+    <h1>Age Calculator</h1>
+    <p>Find out exactly how old you are, when your next birthday is and how many days you have lived.</p>
+
+  </section>
+
+  <section class="calculator">
+
+    <h2>Enter your date of birth</h2>
+
+    <label for="birth-date">Date of birth</label>
+    <input type="date" id="birth-date">
+
+    <div class="buttons">
+      <button class="calculate-button" onclick="calculateAge()">Calculate age</button>
+      <button class="clear-button" onclick="clearCalculator()">Reset</button>
+    </div>
+
+    <div class="error" id="error-message" role="alert"></div>
+
+  </section>
+
+  <section class="results" id="results">
+
+    <h2>Your results</h2>
+
+    <div class="age-highlight">
+      <p>Your exact age</p>
+      <div class="age-number" id="exact-age"></div>
+    </div>
+
+    <div class="result-grid">
+
+      <div class="result-item">
+        <p>Total days lived</p>
+        <strong id="days-lived"></strong>
+      </div>
+
+      <div class="result-item">
+        <p>Day you were born</p>
+        <strong id="birth-weekday"></strong>
+      </div>
+
+      <div class="result-item">
+        <p>Next birthday</p>
+        <strong id="next-birthday"></strong>
+      </div>
+
+      <div class="result-item">
+        <p>Days until next birthday</p>
+        <strong id="days-until"></strong>
+      </div>
+
+    </div>
+
+  </section>
+
+</main>
+
+<footer>
+  © 2027 CalcCentral. All rights reserved.
+</footer>
+
+<script>
+
+const DAY_MS = 86400000;
+
+function makeUTCDate(year, month, day) {
+  const date = new Date(0);
+  date.setUTCHours(0, 0, 0, 0);
+  date.setUTCFullYear(year, month, day);
+  return date;
+}
+
+function daysInMonth(year, month) {
+  return new Date(Date.UTC(year, month + 1, 0)).getUTCDate();
+}
+
+function addYearsClamped(date, years) {
+  const year = date.getUTCFullYear() + years;
+  const month = date.getUTCMonth();
+  const day = Math.min(date.getUTCDate(), daysInMonth(year, month));
+
+  return makeUTCDate(year, month, day);
+}
+
+function addMonthsClamped(date, months) {
+  const totalMonths = date.getUTCFullYear() * 12 +
+    date.getUTCMonth() + months;
+
+  const year = Math.floor(totalMonths / 12);
+  const month = totalMonths - year * 12;
+  const day = Math.min(date.getUTCDate(), daysInMonth(year, month));
+
+  return makeUTCDate(year, month, day);
+}
+
+function calculateAge() {
+
+  const input = document.getElementById("birth-date");
+  const error = document.getElementById("error-message");
+  const results = document.getElementById("results");
+
+  error.style.display = "none";
+  results.style.display = "none";
+
+  if (!input.value) {
+    showError("Please enter your date of birth.");
+    return;
+  }
+
+  const parts = input.value.split("-").map(Number);
+  const birth = makeUTCDate(parts[0], parts[1] - 1, parts[2]);
+
+  // Confirm the entered date is valid.
+  if (
+    birth.getUTCFullYear() !== parts[0] ||
+    birth.getUTCMonth() !== parts[1] - 1 ||
+    birth.getUTCDate() !== parts[2]
+  ) {
+    showError("Please enter a valid date of birth.");
+    return;
+  }
+
+  const now = new Date();
+
+  const today = makeUTCDate(
+    now.getFullYear(),
+    now.getMonth(),
+    now.getDate()
+  );
+
+  if (birth > today) {
+    showError("Your date of birth cannot be in the future.");
+    return;
+  }
+
+  // Calculate complete years.
+  let years = today.getUTCFullYear() - birth.getUTCFullYear();
+  let anniversary = addYearsClamped(birth, years);
+
+  if (anniversary > today) {
+    years--;
+    anniversary = addYearsClamped(birth, years);
+  }
+
+  // Calculate complete remaining months.
+  let months = 0;
+
+  while (
+    months < 11 &&
+    addMonthsClamped(anniversary, months + 1) <= today
+  ) {
+    months++;
+  }
+
+  const monthDate = addMonthsClamped(anniversary, months);
+
+  // Calculate remaining days.
+  const days = Math.round((today - monthDate) / DAY_MS);
+
+  // Total days since birth.
+  const totalDays = Math.round((today - birth) / DAY_MS);
+
+  // Day of the week of birth.
+  const weekdays = [
+    "Sunday", "Monday", "Tuesday", "Wednesday",
+    "Thursday", "Friday", "Saturday"
+  ];
+
+  const weekday = weekdays[birth.getUTCDay()];
+
+  // Calculate the next birthday.
+  const birthMonth = birth.getUTCMonth();
+  const birthDay = birth.getUTCDate();
+  const currentYear = today.getUTCFullYear();
+
+  function birthdayInYear(year) {
+    const day = Math.min(
+      birthDay,
+      daysInMonth(year, birthMonth)
+    );
+
+    return makeUTCDate(year, birthMonth, day);
+  }
+
+  let nextBirthday = birthdayInYear(currentYear);
+
+  if (nextBirthday <= today) {
+    nextBirthday = birthdayInYear(currentYear + 1);
+  }
+
+  const daysUntil = Math.round((nextBirthday - today) / DAY_MS);
+
+  const formattedBirthday = nextBirthday.toLocaleDateString(
+    "en-AU",
+    {
+      day: "numeric",
+      month: "long",
+      year: "numeric",
+      timeZone: "UTC"
+    }
+  );
+
+  document.getElementById("exact-age").textContent =
+    years + " years, " + months + " months and " + days + " days";
+
+  document.getElementById("days-lived").textContent =
+    totalDays.toLocaleString("en-AU") + " days";
+
+  document.getElementById("birth-weekday").textContent = weekday;
+
+  document.getElementById("next-birthday").textContent =
+    formattedBirthday;
+
+  document.getElementById("days-until").textContent =
+    daysUntil.toLocaleString("en-AU") + " days";
+
+  results.style.display = "block";
+
+}
+
+function showError(message) {
+  const error = document.getElementById("error-message");
+  error.textContent = message;
+  error.style.display = "block";
+}
+
+function clearCalculator() {
+  document.getElementById("birth-date").value = "";
+  document.getElementById("results").style.display = "none";
+  document.getElementById("error-message").style.display = "none";
+}
+
+</script>
+
+</body>
+</html>

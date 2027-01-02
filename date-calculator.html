@@ -1,0 +1,758 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Date Calculator - CalcCentral</title>
+<meta name="description" content="Calculate days between dates, add or subtract time from a date, and count working days with the free CalcCentral Date Calculator.">
+
+<style>
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  background: #f5f7fb;
+  color: #202b3c;
+}
+
+header {
+  background: #142b50;
+  color: white;
+  padding: 20px 7%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+header a {
+  color: white;
+  text-decoration: none;
+}
+
+.logo {
+  font-size: 24px;
+  font-weight: bold;
+}
+
+main {
+  max-width: 950px;
+  margin: 40px auto;
+  padding: 0 20px;
+}
+
+.intro {
+  text-align: center;
+  margin-bottom: 30px;
+}
+
+.calendar {
+  width: 120px;
+  height: 110px;
+  margin-bottom: 10px;
+}
+
+h1, h2 {
+  color: #142b50;
+}
+
+h1 {
+  font-size: 34px;
+  margin: 5px 0 10px;
+}
+
+.intro p {
+  color: #68768b;
+  line-height: 1.6;
+}
+
+.tabs {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 9px;
+  margin-bottom: 20px;
+}
+
+.tab {
+  background: white;
+  color: #34445d;
+  border: 1px solid #d5dce6;
+  padding: 14px 8px;
+  border-radius: 9px;
+  cursor: pointer;
+  font-size: 14px;
+}
+
+.tab.active {
+  background: #315f9e;
+  color: white;
+  border-color: #315f9e;
+}
+
+.panel {
+  display: none;
+  background: white;
+  padding: 28px;
+  border-radius: 15px;
+  box-shadow: 0 4px 18px rgba(20,43,80,0.07);
+}
+
+.panel.active {
+  display: block;
+}
+
+.panel h2 {
+  margin-top: 0;
+}
+
+.description {
+  color: #758197;
+  line-height: 1.5;
+  margin-bottom: 25px;
+}
+
+.field {
+  margin-bottom: 19px;
+}
+
+label {
+  display: block;
+  font-weight: bold;
+  margin-bottom: 9px;
+  color: #34445d;
+}
+
+input, select {
+  width: 100%;
+  padding: 14px;
+  border: 1px solid #cbd3df;
+  border-radius: 8px;
+  font-size: 16px;
+  background: white;
+  color: #202b3c;
+}
+
+input:focus, select:focus {
+  outline: none;
+  border-color: #315f9e;
+  box-shadow: 0 0 0 3px rgba(49,95,158,0.12);
+}
+
+input::placeholder {
+  color: #a5aab3;
+  opacity: 1;
+}
+
+.date-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 18px;
+}
+
+.amount-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 18px;
+}
+
+.buttons {
+  display: flex;
+  gap: 12px;
+  margin-top: 20px;
+}
+
+button.action {
+  padding: 13px 20px;
+  border: none;
+  border-radius: 8px;
+  font-size: 15px;
+  cursor: pointer;
+}
+
+.calculate {
+  background: #315f9e;
+  color: white;
+}
+
+.calculate:hover {
+  background: #244b7e;
+}
+
+.clear {
+  background: #e9edf3;
+  color: #34445d;
+}
+
+.result {
+  display: none;
+  background: #f0f5fc;
+  border-left: 4px solid #315f9e;
+  padding: 20px;
+  border-radius: 9px;
+  margin-top: 25px;
+}
+
+.result h3 {
+  color: #142b50;
+  margin: 0 0 12px;
+}
+
+.result p {
+  color: #68768b;
+  margin: 8px 0;
+  line-height: 1.5;
+}
+
+.result strong {
+  color: #142b50;
+}
+
+.error {
+  display: none;
+  background: #fff0ee;
+  color: #b42318;
+  padding: 12px;
+  border-radius: 8px;
+  margin-top: 15px;
+}
+
+.note {
+  color: #758197;
+  font-size: 13px;
+  line-height: 1.5;
+  margin-top: 18px;
+}
+
+footer {
+  text-align: center;
+  color: #8791a1;
+  padding: 35px 15px;
+  font-size: 13px;
+}
+
+@media (max-width: 650px) {
+  main {
+    margin-top: 25px;
+  }
+
+  .tabs {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .date-grid, .amount-grid {
+    grid-template-columns: 1fr;
+    gap: 0;
+  }
+
+  .panel {
+    padding: 20px;
+  }
+
+  h1 {
+    font-size: 28px;
+  }
+
+  .buttons {
+    flex-direction: column;
+  }
+
+  button.action {
+    width: 100%;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <a href="index.html" class="logo">CalcCentral</a>
+  <a href="index.html">Home</a>
+</header>
+
+<main>
+
+<section class="intro">
+  <svg class="calendar" viewBox="0 0 140 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <rect x="17" y="20" width="106" height="88" rx="10" fill="#dce8f7" stroke="#315f9e" stroke-width="3"/>
+    <path d="M17 43H123" stroke="#315f9e" stroke-width="3"/>
+    <path d="M43 12V29 M97 12V29" stroke="#315f9e" stroke-width="6" stroke-linecap="round"/>
+    <rect x="34" y="56" width="15" height="13" rx="3" fill="#91afd3"/>
+    <rect x="62" y="56" width="15" height="13" rx="3" fill="#315f9e"/>
+    <rect x="90" y="56" width="15" height="13" rx="3" fill="#91afd3"/>
+    <rect x="34" y="80" width="15" height="13" rx="3" fill="#91afd3"/>
+    <rect x="62" y="80" width="15" height="13" rx="3" fill="#91afd3"/>
+    <path d="M90 86L96 92L108 77" stroke="#315f9e" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+  </svg>
+
+  <h1>Date Calculator</h1>
+  <p>Calculate the time between dates, add or subtract time, and find working days.</p>
+</section>
+
+<div class="tabs">
+  <button class="tab active" onclick="showTab('between',this)">Days between</button>
+  <button class="tab" onclick="showTab('add',this)">Add to date</button>
+  <button class="tab" onclick="showTab('subtract',this)">Subtract from date</button>
+  <button class="tab" onclick="showTab('working',this)">Working days</button>
+</div>
+
+<!-- DAYS BETWEEN DATES -->
+
+<section class="panel active" id="between">
+  <h2>Days Between Dates</h2>
+  <p class="description">Find the exact time between two calendar dates.</p>
+
+  <div class="date-grid">
+    <div class="field">
+      <label for="between-start">Start date</label>
+      <input type="date" id="between-start">
+    </div>
+
+    <div class="field">
+      <label for="between-end">End date</label>
+      <input type="date" id="between-end">
+    </div>
+  </div>
+
+  <div class="buttons">
+    <button class="action calculate" onclick="calculateBetween()">Calculate difference</button>
+    <button class="action clear" onclick="clearPanel('between')">Reset</button>
+  </div>
+
+  <div class="error" id="between-error"></div>
+  <div class="result" id="between-result">
+    <h3>Time between dates</h3>
+    <p id="between-days"></p>
+    <p id="between-weeks"></p>
+    <p id="between-months"></p>
+    <p id="between-years"></p>
+  </div>
+
+  <p class="note">The difference is measured in calendar days. The starting date is not counted as an additional day.</p>
+</section>
+
+<!-- ADD TO DATE -->
+
+<section class="panel" id="add">
+  <h2>Add to a Date</h2>
+  <p class="description">Find a future date by adding a period of time to a starting date.</p>
+
+  <div class="field">
+    <label for="add-start">Starting date</label>
+    <input type="date" id="add-start">
+  </div>
+
+  <div class="amount-grid">
+    <div class="field">
+      <label for="add-amount">Amount</label>
+      <input type="number" id="add-amount" placeholder="0" min="0" step="1">
+    </div>
+
+    <div class="field">
+      <label for="add-unit">Unit</label>
+      <select id="add-unit">
+        <option value="days">Days</option>
+        <option value="weeks">Weeks</option>
+        <option value="months">Months</option>
+        <option value="years">Years</option>
+      </select>
+    </div>
+  </div>
+
+  <div class="buttons">
+    <button class="action calculate" onclick="calculateAdd()">Calculate date</button>
+    <button class="action clear" onclick="clearPanel('add')">Reset</button>
+  </div>
+
+  <div class="error" id="add-error"></div>
+  <div class="result" id="add-result">
+    <h3>Calculated date</h3>
+    <p id="add-date"></p>
+    <p id="add-weekday"></p>
+  </div>
+</section>
+
+<!-- SUBTRACT FROM DATE -->
+
+<section class="panel" id="subtract">
+  <h2>Subtract from a Date</h2>
+  <p class="description">Find an earlier date by subtracting a period of time.</p>
+
+  <div class="field">
+    <label for="subtract-start">Starting date</label>
+    <input type="date" id="subtract-start">
+  </div>
+
+  <div class="amount-grid">
+    <div class="field">
+      <label for="subtract-amount">Amount</label>
+      <input type="number" id="subtract-amount" placeholder="0" min="0" step="1">
+    </div>
+
+    <div class="field">
+      <label for="subtract-unit">Unit</label>
+      <select id="subtract-unit">
+        <option value="days">Days</option>
+        <option value="weeks">Weeks</option>
+        <option value="months">Months</option>
+        <option value="years">Years</option>
+      </select>
+    </div>
+  </div>
+
+  <div class="buttons">
+    <button class="action calculate" onclick="calculateSubtract()">Calculate date</button>
+    <button class="action clear" onclick="clearPanel('subtract')">Reset</button>
+  </div>
+
+  <div class="error" id="subtract-error"></div>
+  <div class="result" id="subtract-result">
+    <h3>Calculated date</h3>
+    <p id="subtract-date"></p>
+    <p id="subtract-weekday"></p>
+  </div>
+</section>
+
+<!-- WORKING DAYS -->
+
+<section class="panel" id="working">
+  <h2>Working Days Calculator</h2>
+  <p class="description">Count weekdays between two dates, excluding Saturdays and Sundays.</p>
+
+  <div class="date-grid">
+    <div class="field">
+      <label for="working-start">Start date</label>
+      <input type="date" id="working-start">
+    </div>
+
+    <div class="field">
+      <label for="working-end">End date</label>
+      <input type="date" id="working-end">
+    </div>
+  </div>
+
+  <div class="buttons">
+    <button class="action calculate" onclick="calculateWorking()">Calculate working days</button>
+    <button class="action clear" onclick="clearPanel('working')">Reset</button>
+  </div>
+
+  <div class="error" id="working-error"></div>
+  <div class="result" id="working-result">
+    <h3>Working days</h3>
+    <p id="working-days"></p>
+    <p id="working-calendar"></p>
+  </div>
+
+  <p class="note">This calculation excludes Saturdays and Sundays only. Public holidays are not automatically excluded. The start date is excluded and the end date is included.</p>
+</section>
+
+</main>
+
+<footer>
+  © 2027 CalcCentral. All rights reserved.
+</footer>
+
+<script>
+
+const DAY_MS = 86400000;
+
+function parseDate(value) {
+  if (!value) return null;
+
+  const parts = value.split("-").map(Number);
+  const date = new Date(0);
+
+  date.setUTCHours(0,0,0,0);
+  date.setUTCFullYear(parts[0],parts[1]-1,parts[2]);
+
+  if (
+    date.getUTCFullYear() !== parts[0] ||
+    date.getUTCMonth() !== parts[1]-1 ||
+    date.getUTCDate() !== parts[2]
+  ) return null;
+
+  return date;
+}
+
+function formatDate(date) {
+  return date.toLocaleDateString("en-AU", {
+    weekday:"long",
+    day:"numeric",
+    month:"long",
+    year:"numeric",
+    timeZone:"UTC"
+  });
+}
+
+function showTab(id,button) {
+  document.querySelectorAll(".panel").forEach(panel => {
+    panel.classList.remove("active");
+  });
+
+  document.querySelectorAll(".tab").forEach(tab => {
+    tab.classList.remove("active");
+  });
+
+  document.getElementById(id).classList.add("active");
+  button.classList.add("active");
+}
+
+function showError(id,message) {
+  const element = document.getElementById(id);
+  element.textContent = message;
+  element.style.display = "block";
+}
+
+function hideMessages(panel) {
+  panel.querySelectorAll(".error").forEach(element => {
+    element.style.display = "none";
+  });
+
+  panel.querySelectorAll(".result").forEach(element => {
+    element.style.display = "none";
+  });
+}
+
+function calculateBetween() {
+
+  const panel = document.getElementById("between");
+  hideMessages(panel);
+
+  const start = parseDate(document.getElementById("between-start").value);
+  const end = parseDate(document.getElementById("between-end").value);
+
+  if (!start || !end) {
+    showError("between-error","Please enter both dates.");
+    return;
+  }
+
+  const earlier = start <= end ? start : end;
+  const later = start <= end ? end : start;
+
+  const days = Math.round((later-earlier)/DAY_MS);
+  const weeks = Math.floor(days/7);
+  const remainingDays = days%7;
+
+  let years = later.getUTCFullYear()-earlier.getUTCFullYear();
+  let anniversary = addYears(earlier,years);
+
+  if (anniversary > later) {
+    years--;
+    anniversary = addYears(earlier,years);
+  }
+
+  let months = 0;
+
+  while (
+    months < 11 &&
+    addMonths(anniversary,months+1) <= later
+  ) {
+    months++;
+  }
+
+  const monthDate = addMonths(anniversary,months);
+  const remaining = Math.round((later-monthDate)/DAY_MS);
+
+  document.getElementById("between-days").innerHTML =
+    "<strong>" + days.toLocaleString("en-AU") + "</strong> calendar days";
+
+  document.getElementById("between-weeks").innerHTML =
+    "<strong>" + weeks + "</strong> weeks and <strong>" +
+    remainingDays + "</strong> days";
+
+  document.getElementById("between-months").innerHTML =
+    "<strong>" + years + "</strong> years, <strong>" +
+    months + "</strong> months and <strong>" +
+    remaining + "</strong> days";
+
+  document.getElementById("between-years").innerHTML =
+    "Approximate years: <strong>" +
+    (days/365.2425).toFixed(2) + "</strong>";
+
+  document.getElementById("between-result").style.display = "block";
+}
+
+function addYears(date,amount) {
+  const year = date.getUTCFullYear()+amount;
+  const month = date.getUTCMonth();
+  const day = Math.min(date.getUTCDate(),daysInMonth(year,month));
+
+  return makeDate(year,month,day);
+}
+
+function addMonths(date,amount) {
+  const total = date.getUTCFullYear()*12+date.getUTCMonth()+amount;
+  const year = Math.floor(total/12);
+  const month = total-year*12;
+  const day = Math.min(date.getUTCDate(),daysInMonth(year,month));
+
+  return makeDate(year,month,day);
+}
+
+function makeDate(year,month,day) {
+  const date = new Date(0);
+  date.setUTCHours(0,0,0,0);
+  date.setUTCFullYear(year,month,day);
+  return date;
+}
+
+function daysInMonth(year,month) {
+  return new Date(Date.UTC(year,month+1,0)).getUTCDate();
+}
+
+function shiftDate(date,amount,unit) {
+
+  if (unit === "days") {
+    return makeDate(
+      date.getUTCFullYear(),
+      date.getUTCMonth(),
+      date.getUTCDate()+amount
+    );
+  }
+
+  if (unit === "weeks") {
+    return makeDate(
+      date.getUTCFullYear(),
+      date.getUTCMonth(),
+      date.getUTCDate()+amount*7
+    );
+  }
+
+  if (unit === "months") {
+    return addMonths(date,amount);
+  }
+
+  return addYears(date,amount);
+}
+
+function calculateShift(direction) {
+
+  const panel = document.getElementById(direction);
+  hideMessages(panel);
+
+  const start = parseDate(document.getElementById(direction+"-start").value);
+  const amountValue = document.getElementById(direction+"-amount").value;
+  const unit = document.getElementById(direction+"-unit").value;
+
+  if (!start) {
+    showError(direction+"-error","Please enter a valid starting date.");
+    return;
+  }
+
+  if (amountValue.trim() === "") {
+    showError(direction+"-error","Please enter an amount.");
+    return;
+  }
+
+  const amount = Number(amountValue);
+
+  if (!Number.isSafeInteger(amount) || amount < 0) {
+    showError(direction+"-error","Please enter a non-negative whole number.");
+    return;
+  }
+
+  const signedAmount = direction === "add" ? amount : -amount;
+  const result = shiftDate(start,signedAmount,unit);
+
+  if (!Number.isFinite(result.getTime()) ||
+      Math.abs(result.getUTCFullYear()) > 275000) {
+    showError(direction+"-error","That amount is too large to calculate.");
+    return;
+  }
+
+  document.getElementById(direction+"-date").innerHTML =
+    "Result: <strong>" + formatDate(result) + "</strong>";
+
+  document.getElementById(direction+"-weekday").innerHTML =
+    "Day of the week: <strong>" +
+    result.toLocaleDateString("en-AU",{
+      weekday:"long",
+      timeZone:"UTC"
+    }) + "</strong>";
+
+  document.getElementById(direction+"-result").style.display = "block";
+}
+
+function calculateAdd() {
+  calculateShift("add");
+}
+
+function calculateSubtract() {
+  calculateShift("subtract");
+}
+
+function calculateWorking() {
+
+  const panel = document.getElementById("working");
+  hideMessages(panel);
+
+  const start = parseDate(document.getElementById("working-start").value);
+  const end = parseDate(document.getElementById("working-end").value);
+
+  if (!start || !end) {
+    showError("working-error","Please enter both dates.");
+    return;
+  }
+
+  if (end < start) {
+    showError("working-error","The end date must be on or after the start date.");
+    return;
+  }
+
+  let working = 0;
+  let calendar = 0;
+
+  // Exclude the starting date and include the ending date.
+  for (
+    let current = makeDate(
+      start.getUTCFullYear(),
+      start.getUTCMonth(),
+      start.getUTCDate()+1
+    );
+    current <= end;
+    current = makeDate(
+      current.getUTCFullYear(),
+      current.getUTCMonth(),
+      current.getUTCDate()+1
+    )
+  ) {
+
+    calendar++;
+
+    const weekday = current.getUTCDay();
+
+    if (weekday !== 0 && weekday !== 6) {
+      working++;
+    }
+
+  }
+
+  document.getElementById("working-days").innerHTML =
+    "<strong>" + working.toLocaleString("en-AU") +
+    "</strong> working days";
+
+  document.getElementById("working-calendar").innerHTML =
+    "Total calendar days: <strong>" +
+    calendar.toLocaleString("en-AU") + "</strong>";
+
+  document.getElementById("working-result").style.display = "block";
+}
+
+function clearPanel(id) {
+
+  const panel = document.getElementById(id);
+
+  panel.querySelectorAll("input").forEach(input => {
+    input.value = "";
+  });
+
+  hideMessages(panel);
+}
+
+</script>
+
+</body>
+</html>

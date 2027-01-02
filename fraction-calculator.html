@@ -4,8 +4,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="description" content="Free fraction calculator. Add, subtract, multiply and divide fractions, with automatically simplified answers.">
-<title>Free Fraction Calculator | CalcCentral</title>
+<meta name="description" content="Free fraction and equation calculator. Add, subtract, multiply and divide fractions, or solve linear equations with x on both sides.">
+<title>Fraction and Equation Calculator | CalcCentral</title>
 
 <style>
 * {
@@ -39,7 +39,7 @@ header a {
 }
 
 main {
-  max-width: 650px;
+  max-width: 760px;
   margin: 45px auto;
   padding: 20px;
 }
@@ -53,6 +53,7 @@ main {
 
 h1 {
   text-align: center;
+  margin-top: 0;
 }
 
 .intro {
@@ -61,29 +62,94 @@ h1 {
   line-height: 1.6;
 }
 
+.modes {
+  display: flex;
+  gap: 10px;
+  margin: 25px 0;
+}
+
+.modes button {
+  flex: 1;
+  padding: 12px;
+  background: white;
+  border: 1px solid #cbd5e1;
+  border-radius: 7px;
+  cursor: pointer;
+  font-size: 14px;
+}
+
+.modes button.active {
+  background: #142b50;
+  color: white;
+  border-color: #142b50;
+}
+
+.operation {
+  margin-bottom: 22px;
+}
+
 label {
   display: block;
   font-weight: bold;
-  margin: 18px 0 7px;
+  margin-bottom: 9px;
 }
 
 select, input {
   width: 100%;
-  padding: 13px;
+  padding: 11px;
   border: 1px solid #cbd5e1;
   border-radius: 7px;
   font-size: 16px;
+  text-align: center;
 }
 
-.fraction-inputs {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 15px;
+.equation {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin: 25px 0;
+}
+
+.fraction {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: stretch;
+  width: 75px;
+  gap: 5px;
+  vertical-align: middle;
+}
+
+.fraction input {
+  width: 100%;
+  min-width: 0;
+  height: 42px;
+  padding: 5px;
+  border: 1px solid #cbd5e1;
+  border-radius: 5px;
+}
+
+.fraction .line {
+  height: 2px;
+  background: #202b3c;
+  width: 100%;
+}
+
+.operator {
+  font-size: 27px;
+  font-weight: bold;
+}
+
+.x-label {
+  font-size: 22px;
+  font-weight: bold;
+  white-space: nowrap;
 }
 
 .calculate {
   width: 100%;
-  margin-top: 25px;
+  margin-top: 20px;
   padding: 14px;
   background: #2563eb;
   color: white;
@@ -104,14 +170,43 @@ select, input {
   padding: 22px;
   background: #eef4ff;
   border-radius: 10px;
-  text-align: center;
 }
 
 .answer {
-  font-size: 30px;
+  text-align: center;
+  font-size: 27px;
   font-weight: bold;
-  margin: 12px;
-  color: #14243d;
+  margin: 20px 0;
+  color: #142b50;
+}
+
+.answer-fraction {
+  display: inline-flex;
+  flex-direction: column;
+  vertical-align: middle;
+  align-items: center;
+  font-size: 23px;
+  line-height: 1.3;
+  margin: 0 5px;
+}
+
+.answer-fraction .line {
+  width: 100%;
+  min-width: 30px;
+  height: 2px;
+  background: currentColor;
+}
+
+.steps {
+  margin-top: 18px;
+  padding-top: 15px;
+  border-top: 1px solid #cbd5e1;
+  line-height: 2;
+  overflow-wrap: anywhere;
+}
+
+.step {
+  padding: 5px 0;
 }
 
 .error {
@@ -124,6 +219,28 @@ select, input {
   color: #64748b;
   font-size: 14px;
   line-height: 1.6;
+}
+
+.hidden {
+  display: none;
+}
+
+@media (max-width: 480px) {
+  .calculator {
+    padding: 20px 14px;
+  }
+
+  .equation {
+    gap: 7px;
+  }
+
+  .fraction {
+    width: 60px;
+  }
+
+  .operator {
+    font-size: 21px;
+  }
 }
 </style>
 </head>
@@ -141,47 +258,125 @@ select, input {
 <h1>Fraction Calculator</h1>
 
 <p class="intro">
-Add, subtract, multiply or divide fractions.
-Your answer will automatically be simplified.
+Calculate fractions or solve linear equations with fractions.
+View simplified answers and the working process.
 </p>
 
-<label for="operation">Choose an operation</label>
-<select id="operation">
-  <option value="add">Addition (+)</option>
-  <option value="subtract">Subtraction (−)</option>
-  <option value="multiply">Multiplication (×)</option>
-  <option value="divide">Division (÷)</option>
-</select>
-
-<label>First fraction</label>
-<div class="fraction-inputs">
-  <input type="number" id="n1" placeholder="Numerator">
-  <input type="number" id="d1" placeholder="Denominator">
+<div class="modes">
+  <button id="fractionMode" class="active" onclick="setMode('fraction')">
+    Fraction calculator
+  </button>
+  <button id="equationMode" onclick="setMode('equation')">
+    Solve for x
+  </button>
 </div>
 
-<label>Second fraction</label>
-<div class="fraction-inputs">
-  <input type="number" id="n2" placeholder="Numerator">
-  <input type="number" id="d2" placeholder="Denominator">
+<!-- FRACTION CALCULATOR -->
+
+<div id="fractionSection">
+
+  <div class="operation">
+    <label for="operation">Choose an operation</label>
+    <select id="operation">
+      <option value="add">Addition (+)</option>
+      <option value="subtract">Subtraction (−)</option>
+      <option value="multiply">Multiplication (×)</option>
+      <option value="divide">Division (÷)</option>
+    </select>
+  </div>
+
+  <div class="equation">
+
+    <div class="fraction">
+      <input id="n1" type="number" step="1" placeholder="1" aria-label="First numerator">
+      <div class="line"></div>
+      <input id="d1" type="number" step="1" placeholder="2" aria-label="First denominator">
+    </div>
+
+    <span class="operator" id="fractionOperator">+</span>
+
+    <div class="fraction">
+      <input id="n2" type="number" step="1" placeholder="1" aria-label="Second numerator">
+      <div class="line"></div>
+      <input id="d2" type="number" step="1" placeholder="4" aria-label="Second denominator">
+    </div>
+
+  </div>
+
+  <button class="calculate" onclick="calculateFraction()">
+    Calculate fraction
+  </button>
+
 </div>
 
-<button class="calculate" onclick="calculateFraction()">
-  Calculate fraction
-</button>
+<!-- EQUATION SOLVER -->
+
+<div id="equationSection" class="hidden">
+
+  <p class="intro">
+    Enter values for an equation in the form:
+  </p>
+
+  <div class="equation">
+    <span class="x-label">(</span>
+
+    <div class="fraction">
+      <input id="a" type="number" step="1" placeholder="1" aria-label="Left x coefficient numerator">
+      <div class="line"></div>
+      <input id="b" type="number" step="1" placeholder="2" aria-label="Left x coefficient denominator">
+    </div>
+
+    <span class="x-label">)x +</span>
+
+    <div class="fraction">
+      <input id="c" type="number" step="1" placeholder="1" aria-label="Left constant numerator">
+      <div class="line"></div>
+      <input id="d" type="number" step="1" placeholder="3" aria-label="Left constant denominator">
+    </div>
+
+    <span class="operator">=</span>
+
+    <div class="fraction">
+      <input id="e" type="number" step="1" placeholder="1" aria-label="Right x coefficient numerator">
+      <div class="line"></div>
+      <input id="f" type="number" step="1" placeholder="4" aria-label="Right x coefficient denominator">
+    </div>
+
+    <span class="x-label">)x +</span>
+
+    <div class="fraction">
+      <input id="g" type="number" step="1" placeholder="5" aria-label="Right constant numerator">
+      <div class="line"></div>
+      <input id="h" type="number" step="1" placeholder="6" aria-label="Right constant denominator">
+    </div>
+
+  </div>
+
+  <p class="info">
+    This represents (a/b)x + c/d = (e/f)x + g/h.
+    Enter whole numbers in the numerator and denominator boxes.
+    Use a negative numerator for negative values.
+  </p>
+
+  <button class="calculate" onclick="solveEquation()">
+    Solve for x
+  </button>
+
+</div>
 
 <p id="error" class="error"></p>
 
 <div id="result">
-  <p>Simplified answer:</p>
-  <div class="answer" id="fractionAnswer"></div>
-  <p id="decimalAnswer"></p>
+  <div class="answer" id="answer"></div>
+  <div id="decimal"></div>
+  <div class="steps" id="steps"></div>
 </div>
 
 <div class="info">
-<strong>How it works:</strong>
-The calculator applies the selected fraction operation,
-simplifies the resulting fraction using the greatest common
-divisor, and displays its decimal equivalent.
+<strong>About this calculator:</strong>
+The equation solver handles linear equations with fractions,
+including equations where x appears on both sides. It does not
+currently solve quadratic or higher-degree equations.
 </div>
 
 </div>
@@ -189,99 +384,260 @@ divisor, and displays its decimal equivalent.
 
 <script>
 
+let currentMode = "fraction";
+
+function setMode(mode) {
+  currentMode = mode;
+
+  document.getElementById("fractionSection").classList.toggle(
+    "hidden", mode !== "fraction"
+  );
+
+  document.getElementById("equationSection").classList.toggle(
+    "hidden", mode !== "equation"
+  );
+
+  document.getElementById("fractionMode").classList.toggle(
+    "active", mode === "fraction"
+  );
+
+  document.getElementById("equationMode").classList.toggle(
+    "active", mode === "equation"
+  );
+
+  document.getElementById("result").style.display = "none";
+  document.getElementById("error").textContent = "";
+}
+
 function gcd(a, b) {
   a = Math.abs(a);
   b = Math.abs(b);
 
   while (b !== 0) {
-    const remainder = a % b;
+    const r = a % b;
     a = b;
-    b = remainder;
+    b = r;
   }
 
-  return a;
+  return a || 1;
 }
 
-function calculateFraction() {
-  const fields = ["n1", "d1", "n2", "d2"];
+function rational(n, d) {
+  if (d === 0) throw new Error("A denominator cannot be zero.");
 
-  for (const id of fields) {
-    const value = document.getElementById(id).value;
-
-    if (value.trim() === "" || !Number.isSafeInteger(Number(value))) {
-      showError("Please enter whole numbers in all four fields.");
-      return;
-    }
+  if (d < 0) {
+    n = -n;
+    d = -d;
   }
 
-  const n1 = Number(document.getElementById("n1").value);
-  const d1 = Number(document.getElementById("d1").value);
-  const n2 = Number(document.getElementById("n2").value);
-  const d2 = Number(document.getElementById("d2").value);
+  const g = gcd(n, d);
 
-  if (d1 === 0 || d2 === 0) {
-    showError("Denominators cannot be zero.");
-    return;
+  return {
+    n: n / g,
+    d: d / g
+  };
+}
+
+function add(r, s) {
+  return rational(r.n * s.d + s.n * r.d, r.d * s.d);
+}
+
+function subtract(r, s) {
+  return rational(r.n * s.d - s.n * r.d, r.d * s.d);
+}
+
+function multiply(r, s) {
+  return rational(r.n * s.n, r.d * s.d);
+}
+
+function divide(r, s) {
+  if (s.n === 0) throw new Error("Cannot divide by zero.");
+  return rational(r.n * s.d, r.d * s.n);
+}
+
+function fractionText(r) {
+  return r.d === 1 ? String(r.n) : r.n + "/" + r.d;
+}
+
+function fractionHTML(r) {
+  if (r.d === 1) return String(r.n);
+
+  return '<span class="answer-fraction">' +
+    '<span>' + r.n + '</span>' +
+    '<span class="line"></span>' +
+    '<span>' + r.d + '</span>' +
+    '</span>';
+}
+
+function readInteger(id) {
+  const input = document.getElementById(id);
+  const value = input.value.trim();
+
+  if (value === "" || !Number.isSafeInteger(Number(value))) {
+    throw new Error("Please enter whole numbers in all required boxes.");
   }
 
-  const operation = document.getElementById("operation").value;
-
-  let numerator;
-  let denominator;
-
-  if (operation === "add") {
-    numerator = n1 * d2 + n2 * d1;
-    denominator = d1 * d2;
-  } else if (operation === "subtract") {
-    numerator = n1 * d2 - n2 * d1;
-    denominator = d1 * d2;
-  } else if (operation === "multiply") {
-    numerator = n1 * n2;
-    denominator = d1 * d2;
-  } else {
-    if (n2 === 0) {
-      showError("You cannot divide by a fraction equal to zero.");
-      return;
-    }
-
-    numerator = n1 * d2;
-    denominator = d1 * n2;
-  }
-
-  if (!Number.isSafeInteger(numerator) ||
-      !Number.isSafeInteger(denominator)) {
-    showError("The numbers are too large to calculate safely.");
-    return;
-  }
-
-  if (denominator < 0) {
-    numerator = -numerator;
-    denominator = -denominator;
-  }
-
-  const divisor = gcd(numerator, denominator);
-
-  numerator /= divisor;
-  denominator /= divisor;
-
-  const fraction = denominator === 1
-    ? String(numerator)
-    : numerator + " / " + denominator;
-
-  const decimal = numerator / denominator;
-
-  document.getElementById("fractionAnswer").textContent = fraction;
-  document.getElementById("decimalAnswer").textContent =
-    "Decimal answer: " + decimal.toFixed(6).replace(/\.?0+$/, "");
-
-  document.getElementById("error").textContent = "";
-  document.getElementById("result").style.display = "block";
+  return Number(value);
 }
 
 function showError(message) {
   document.getElementById("error").textContent = message;
   document.getElementById("result").style.display = "none";
 }
+
+function showResult(answerHTML, decimalText, stepsHTML) {
+  document.getElementById("answer").innerHTML = answerHTML;
+  document.getElementById("decimal").textContent = decimalText;
+  document.getElementById("steps").innerHTML = stepsHTML;
+  document.getElementById("error").textContent = "";
+  document.getElementById("result").style.display = "block";
+}
+
+function calculateFraction() {
+  try {
+    const n1 = readInteger("n1");
+    const d1 = readInteger("d1");
+    const n2 = readInteger("n2");
+    const d2 = readInteger("d2");
+
+    const first = rational(n1, d1);
+    const second = rational(n2, d2);
+    const operation = document.getElementById("operation").value;
+
+    let result;
+    let symbol;
+    let working;
+
+    if (operation === "add") {
+      result = add(first, second);
+      symbol = "+";
+      working = "Common denominator: " + (d1 * d2) +
+        "<br>Numerator: " + n1 + " × " + d2 +
+        " + " + n2 + " × " + d1;
+    } else if (operation === "subtract") {
+      result = subtract(first, second);
+      symbol = "−";
+      working = "Common denominator: " + (d1 * d2) +
+        "<br>Numerator: " + n1 + " × " + d2 +
+        " − " + n2 + " × " + d1;
+    } else if (operation === "multiply") {
+      result = multiply(first, second);
+      symbol = "×";
+      working = "Multiply numerators and denominators.";
+    } else {
+      result = divide(first, second);
+      symbol = "÷";
+      working = "Multiply by the reciprocal of the second fraction.";
+    }
+
+    if (!Number.isSafeInteger(result.n) ||
+        !Number.isSafeInteger(result.d)) {
+      throw new Error("The result is too large to calculate safely.");
+    }
+
+    showResult(
+      fractionHTML(result),
+      "Decimal answer: " + (result.n / result.d).toFixed(6),
+      "<strong>Working:</strong><div class='step'>" +
+      fractionText(first) + " " + symbol + " " +
+      fractionText(second) + "</div><div class='step'>" +
+      working + "</div><div class='step'><strong>Simplified answer: " +
+      fractionText(result) + "</strong></div>"
+    );
+
+  } catch (error) {
+    showError(error.message);
+  }
+}
+
+function solveEquation() {
+  try {
+    const a = readInteger("a");
+    const b = readInteger("b");
+    const c = readInteger("c");
+    const d = readInteger("d");
+    const e = readInteger("e");
+    const f = readInteger("f");
+    const g = readInteger("g");
+    const h = readInteger("h");
+
+    const A = rational(a, b);
+    const B = rational(c, d);
+    const C = rational(e, f);
+    const D = rational(g, h);
+
+    // Ax + B = Cx + D
+    // (A - C)x = D - B
+    const coefficient = subtract(A, C);
+    const constant = subtract(D, B);
+
+    const steps =
+      "<strong>Step 1 — Start with the equation</strong>" +
+      "<div class='step'>(" + fractionText(A) + ")x + " +
+      fractionText(B) + " = (" + fractionText(C) +
+      ")x + " + fractionText(D) + "</div>" +
+
+      "<strong>Step 2 — Move the x terms to the left</strong>" +
+      "<div class='step'>(" + fractionText(A) + " − " +
+      fractionText(C) + ")x = " + fractionText(D) +
+      " − " + fractionText(B) + "</div>" +
+
+      "<strong>Step 3 — Simplify</strong>" +
+      "<div class='step'>" + fractionText(coefficient) +
+      "x = " + fractionText(constant) + "</div>";
+
+    if (coefficient.n === 0) {
+      if (constant.n === 0) {
+        showResult(
+          "Infinitely many solutions",
+          "Both sides are equal for every value of x.",
+          steps + "<div class='step'>The equation is true for all real values of x.</div>"
+        );
+      } else {
+        showResult(
+          "No solution",
+          "There is no value of x that makes the equation true.",
+          steps + "<div class='step'>This would require 0 to equal " +
+          fractionText(constant) + ", which is impossible.</div>"
+        );
+      }
+      return;
+    }
+
+    const x = divide(constant, coefficient);
+
+    if (!Number.isSafeInteger(x.n) || !Number.isSafeInteger(x.d)) {
+      throw new Error("The exact answer is too large to calculate safely.");
+    }
+
+    showResult(
+      "x = " + fractionHTML(x),
+      "Decimal answer: x = " + (x.n / x.d).toFixed(6),
+      steps +
+      "<strong>Step 4 — Divide both sides by " +
+      fractionText(coefficient) + "</strong>" +
+      "<div class='step'>x = " + fractionText(constant) +
+      " ÷ " + fractionText(coefficient) + "</div>" +
+      "<div class='step'><strong>Final answer: x = " +
+      fractionText(x) + "</strong></div>"
+    );
+
+  } catch (error) {
+    showError(error.message);
+  }
+}
+
+document.getElementById("operation").addEventListener("change", function() {
+  const symbols = {
+    add: "+",
+    subtract: "−",
+    multiply: "×",
+    divide: "÷"
+  };
+
+  document.getElementById("fractionOperator").textContent =
+    symbols[this.value];
+});
 
 </script>
 

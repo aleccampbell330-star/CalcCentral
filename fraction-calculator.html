@@ -62,9 +62,7 @@ h1 { text-align: center; }
   flex-wrap: wrap;
 }
 
-button, select, input {
-  font: inherit;
-}
+button, select, input { font: inherit; }
 
 button {
   cursor: pointer;
@@ -228,6 +226,7 @@ footer {
 <main>
 
 <h1>Fraction & Equation Calculator</h1>
+
 <p class="intro">
 Calculate fractions or solve equations containing fractions.
 You can use x in both numerators and denominators.
@@ -245,15 +244,19 @@ You can use x in both numerators and denominators.
 <!-- FRACTION CALCULATOR -->
 
 <section id="fractionMode" class="panel">
+
   <h2>Calculate fractions</h2>
-  <p class="hint">Enter the numerator and denominator of each fraction.</p>
+
+  <p class="hint">
+    Enter the numerator and denominator of each fraction.
+  </p>
 
   <div class="fraction-row">
 
     <div class="fraction">
-      <input id="fa" value="1" aria-label="First numerator">
+      <input id="fa" value="0" aria-label="First numerator">
       <div class="fraction-line"></div>
-      <input id="fb" value="2" aria-label="First denominator">
+      <input id="fb" value="0" aria-label="First denominator">
     </div>
 
     <select id="fractionOperation" class="operator" aria-label="Operation">
@@ -264,9 +267,9 @@ You can use x in both numerators and denominators.
     </select>
 
     <div class="fraction">
-      <input id="fc" value="1" aria-label="Second numerator">
+      <input id="fc" value="0" aria-label="Second numerator">
       <div class="fraction-line"></div>
-      <input id="fd" value="4" aria-label="Second denominator">
+      <input id="fd" value="0" aria-label="Second denominator">
     </div>
 
   </div>
@@ -277,6 +280,7 @@ You can use x in both numerators and denominators.
   </div>
 
   <div id="fractionResult" class="result hidden" aria-live="polite"></div>
+
 </section>
 
 <!-- EQUATION SOLVER -->
@@ -292,7 +296,9 @@ You can use x in both numerators and denominators.
   </p>
 
   <div class="side-title">Left side</div>
+
   <div id="leftTerms"></div>
+
   <button onclick="addTerm('left')">+ Add fraction</button>
 
   <div class="equation">
@@ -300,7 +306,9 @@ You can use x in both numerators and denominators.
   </div>
 
   <div class="side-title">Right side</div>
+
   <div id="rightTerms"></div>
+
   <button onclick="addTerm('right')">+ Add fraction</button>
 
   <div class="actions">
@@ -317,7 +325,6 @@ You can use x in both numerators and denominators.
 <footer>© CalcCentral</footer>
 
 <script>
-let termCounts = { left: 0, right: 0 };
 
 function showMode(mode) {
   document.getElementById("fractionMode").classList.toggle("hidden", mode !== "fraction");
@@ -326,6 +333,9 @@ function showMode(mode) {
   document.getElementById("fractionTab").classList.toggle("active", mode === "fraction");
   document.getElementById("equationTab").classList.toggle("active", mode === "equation");
 }
+
+
+// FRACTION CALCULATOR
 
 function calculateFraction() {
   const a = document.getElementById("fa").value.trim();
@@ -366,21 +376,24 @@ function calculateFraction() {
 }
 
 function resetFraction() {
-  document.getElementById("fa").value = "1";
-  document.getElementById("fb").value = "2";
-  document.getElementById("fc").value = "1";
-  document.getElementById("fd").value = "4";
+  document.getElementById("fa").value = "0";
+  document.getElementById("fb").value = "0";
+  document.getElementById("fc").value = "0";
+  document.getElementById("fd").value = "0";
   document.getElementById("fractionOperation").value = "+";
   document.getElementById("fractionResult").classList.add("hidden");
 }
 
-function addTerm(side, operation = "+", numerator = "1", denominator = "2") {
-  const id = termCounts[side]++;
+
+// EQUATION BUILDER
+
+function addTerm(side, operation = "+", numerator = "0", denominator = "0") {
+
   const container = document.getElementById(side + "Terms");
+  const id = container.querySelectorAll(".term").length;
 
   const term = document.createElement("div");
   term.className = "term";
-  term.dataset.termId = id;
 
   if (id > 0) {
     const select = document.createElement("select");
@@ -439,6 +452,7 @@ function addTerm(side, operation = "+", numerator = "1", denominator = "2") {
   container.appendChild(term);
 }
 
+
 function renumberTerms(side) {
   const terms = [...document.querySelectorAll("#" + side + "Terms .term")];
 
@@ -476,6 +490,9 @@ function renumberTerms(side) {
   });
 }
 
+
+// EQUATION SOLVER
+
 function readSide(side) {
   const terms = [...document.querySelectorAll("#" + side + "Terms .term")];
 
@@ -500,7 +517,7 @@ function readSide(side) {
 
     denominators.push(denominator);
 
-    const fraction = `((${numerator})/(${denominator}))`;
+    const fraction = `((${prepareExpression(numerator)})/(${prepareExpression(denominator)}))`;
 
     if (index === 0) {
       expression = fraction;
@@ -511,6 +528,7 @@ function readSide(side) {
 
   return { expression, denominators };
 }
+
 
 function validateExpression(value) {
   if (value.length > 100) {
@@ -529,11 +547,8 @@ function validateExpression(value) {
     throw new Error("One of your expressions appears incomplete.");
   }
 
-  if (/[*/^]{2,}/.test(value)) {
-    throw new Error("Please check the mathematical operators you entered.");
-  }
-
   const brackets = [];
+
   for (const char of value) {
     if (char === "(") brackets.push(char);
     if (char === ")") {
@@ -541,11 +556,12 @@ function validateExpression(value) {
       brackets.pop();
     }
   }
-  if (brackets.length) throw new Error("Please close all brackets.");
 
-  // Insert multiplication for common forms such as 2x and 3(x+1).
-  return value;
+  if (brackets.length) {
+    throw new Error("Please close all brackets.");
+  }
 }
+
 
 function prepareExpression(value) {
   return value
@@ -556,6 +572,7 @@ function prepareExpression(value) {
     .replace(/x\(/g, "x*(")
     .replace(/\)(x|\d)/g, ")*$1");
 }
+
 
 function solveEquation() {
   const result = document.getElementById("equationResult");
@@ -568,8 +585,8 @@ function solveEquation() {
     const left = readSide("left");
     const right = readSide("right");
 
-    const leftExpression = prepareExpression(left.expression);
-    const rightExpression = prepareExpression(right.expression);
+    const leftExpression = left.expression;
+    const rightExpression = right.expression;
     const difference = `(${leftExpression})-(${rightExpression})`;
 
     const simplified = nerdamer(difference).text();
@@ -600,6 +617,7 @@ function solveEquation() {
       const exact = solution.text();
 
       let numeric;
+
       try {
         numeric = Number(nerdamer(exact).evaluate().text());
       } catch {
@@ -627,12 +645,12 @@ function solveEquation() {
         }
       }
 
-      // Check the original equation numerically as well.
       if (!invalid) {
         try {
           const leftValue = Number(
             nerdamer(leftExpression).evaluate({x: numeric}).text()
           );
+
           const rightValue = Number(
             nerdamer(rightExpression).evaluate({x: numeric}).text()
           );
@@ -640,7 +658,7 @@ function solveEquation() {
           if (!Number.isFinite(leftValue) ||
               !Number.isFinite(rightValue) ||
               Math.abs(leftValue - rightValue) >
-                1e-6 * Math.max(1, Math.abs(leftValue), Math.abs(rightValue))) {
+              1e-6 * Math.max(1, Math.abs(leftValue), Math.abs(rightValue))) {
             invalid = true;
           }
         } catch {
@@ -648,8 +666,9 @@ function solveEquation() {
         }
       }
 
-      if (invalid) rejected.push(exact);
-      else if (!accepted.some(item => Math.abs(item.numeric - numeric) < 1e-7)) {
+      if (invalid) {
+        rejected.push(exact);
+      } else if (!accepted.some(item => Math.abs(item.numeric - numeric) < 1e-7)) {
         accepted.push({ exact, numeric });
       }
     });
@@ -689,22 +708,26 @@ function solveEquation() {
   }
 }
 
+
+// RESET FUNCTIONS
+
 function resetEquation() {
   document.getElementById("leftTerms").innerHTML = "";
   document.getElementById("rightTerms").innerHTML = "";
 
-  termCounts = { left: 0, right: 0 };
-
-  addTerm("left", "+", "1", "2");
-  addTerm("right", "+", "1", "4");
+  addTerm("left", "+", "0", "0");
+  addTerm("right", "+", "0", "0");
 
   document.getElementById("equationResult").classList.add("hidden");
 }
 
+
 function showError(element, error) {
-  element.innerHTML = `<strong>Check your input</strong><p>${escapeHTML(error.message || "Something went wrong. Please check your entries.")}</p>`;
+  element.innerHTML = `<strong>Check your input</strong>
+    <p>${escapeHTML(error.message || "Something went wrong. Please check your entries.")}</p>`;
   element.classList.remove("hidden");
 }
+
 
 function escapeHTML(value) {
   return String(value).replace(/[&<>"']/g, char => ({
@@ -716,8 +739,11 @@ function escapeHTML(value) {
   })[char]);
 }
 
-// Start with one fraction on each side.
+
+// INITIAL DEFAULTS
+
 resetEquation();
+
 </script>
 
 </body>

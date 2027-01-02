@@ -1,0 +1,289 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="Free fraction calculator. Add, subtract, multiply and divide fractions, with automatically simplified answers.">
+<title>Free Fraction Calculator | CalcCentral</title>
+
+<style>
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  background: #f3f5f9;
+  color: #202b3c;
+}
+
+header {
+  background: #142b50;
+  color: white;
+  padding: 20px 7%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.logo {
+  font-size: 24px;
+  font-weight: bold;
+}
+
+header a {
+  color: white;
+  text-decoration: none;
+}
+
+main {
+  max-width: 650px;
+  margin: 45px auto;
+  padding: 20px;
+}
+
+.calculator {
+  background: white;
+  padding: 30px;
+  border-radius: 14px;
+  box-shadow: 0 4px 18px rgba(0,0,0,0.07);
+}
+
+h1 {
+  text-align: center;
+}
+
+.intro {
+  text-align: center;
+  color: #64748b;
+  line-height: 1.6;
+}
+
+label {
+  display: block;
+  font-weight: bold;
+  margin: 18px 0 7px;
+}
+
+select, input {
+  width: 100%;
+  padding: 13px;
+  border: 1px solid #cbd5e1;
+  border-radius: 7px;
+  font-size: 16px;
+}
+
+.fraction-inputs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 15px;
+}
+
+.calculate {
+  width: 100%;
+  margin-top: 25px;
+  padding: 14px;
+  background: #2563eb;
+  color: white;
+  border: none;
+  border-radius: 7px;
+  font-size: 16px;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+.calculate:hover {
+  background: #1d4ed8;
+}
+
+#result {
+  display: none;
+  margin-top: 25px;
+  padding: 22px;
+  background: #eef4ff;
+  border-radius: 10px;
+  text-align: center;
+}
+
+.answer {
+  font-size: 30px;
+  font-weight: bold;
+  margin: 12px;
+  color: #14243d;
+}
+
+.error {
+  color: #dc2626;
+  text-align: center;
+}
+
+.info {
+  margin-top: 25px;
+  color: #64748b;
+  font-size: 14px;
+  line-height: 1.6;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <a href="index.html" class="logo">CalcCentral</a>
+  <a href="index.html">Home</a>
+</header>
+
+<main>
+<div class="calculator">
+
+<h1>Fraction Calculator</h1>
+
+<p class="intro">
+Add, subtract, multiply or divide fractions.
+Your answer will automatically be simplified.
+</p>
+
+<label for="operation">Choose an operation</label>
+<select id="operation">
+  <option value="add">Addition (+)</option>
+  <option value="subtract">Subtraction (−)</option>
+  <option value="multiply">Multiplication (×)</option>
+  <option value="divide">Division (÷)</option>
+</select>
+
+<label>First fraction</label>
+<div class="fraction-inputs">
+  <input type="number" id="n1" placeholder="Numerator">
+  <input type="number" id="d1" placeholder="Denominator">
+</div>
+
+<label>Second fraction</label>
+<div class="fraction-inputs">
+  <input type="number" id="n2" placeholder="Numerator">
+  <input type="number" id="d2" placeholder="Denominator">
+</div>
+
+<button class="calculate" onclick="calculateFraction()">
+  Calculate fraction
+</button>
+
+<p id="error" class="error"></p>
+
+<div id="result">
+  <p>Simplified answer:</p>
+  <div class="answer" id="fractionAnswer"></div>
+  <p id="decimalAnswer"></p>
+</div>
+
+<div class="info">
+<strong>How it works:</strong>
+The calculator applies the selected fraction operation,
+simplifies the resulting fraction using the greatest common
+divisor, and displays its decimal equivalent.
+</div>
+
+</div>
+</main>
+
+<script>
+
+function gcd(a, b) {
+  a = Math.abs(a);
+  b = Math.abs(b);
+
+  while (b !== 0) {
+    const remainder = a % b;
+    a = b;
+    b = remainder;
+  }
+
+  return a;
+}
+
+function calculateFraction() {
+  const fields = ["n1", "d1", "n2", "d2"];
+
+  for (const id of fields) {
+    const value = document.getElementById(id).value;
+
+    if (value.trim() === "" || !Number.isSafeInteger(Number(value))) {
+      showError("Please enter whole numbers in all four fields.");
+      return;
+    }
+  }
+
+  const n1 = Number(document.getElementById("n1").value);
+  const d1 = Number(document.getElementById("d1").value);
+  const n2 = Number(document.getElementById("n2").value);
+  const d2 = Number(document.getElementById("d2").value);
+
+  if (d1 === 0 || d2 === 0) {
+    showError("Denominators cannot be zero.");
+    return;
+  }
+
+  const operation = document.getElementById("operation").value;
+
+  let numerator;
+  let denominator;
+
+  if (operation === "add") {
+    numerator = n1 * d2 + n2 * d1;
+    denominator = d1 * d2;
+  } else if (operation === "subtract") {
+    numerator = n1 * d2 - n2 * d1;
+    denominator = d1 * d2;
+  } else if (operation === "multiply") {
+    numerator = n1 * n2;
+    denominator = d1 * d2;
+  } else {
+    if (n2 === 0) {
+      showError("You cannot divide by a fraction equal to zero.");
+      return;
+    }
+
+    numerator = n1 * d2;
+    denominator = d1 * n2;
+  }
+
+  if (!Number.isSafeInteger(numerator) ||
+      !Number.isSafeInteger(denominator)) {
+    showError("The numbers are too large to calculate safely.");
+    return;
+  }
+
+  if (denominator < 0) {
+    numerator = -numerator;
+    denominator = -denominator;
+  }
+
+  const divisor = gcd(numerator, denominator);
+
+  numerator /= divisor;
+  denominator /= divisor;
+
+  const fraction = denominator === 1
+    ? String(numerator)
+    : numerator + " / " + denominator;
+
+  const decimal = numerator / denominator;
+
+  document.getElementById("fractionAnswer").textContent = fraction;
+  document.getElementById("decimalAnswer").textContent =
+    "Decimal answer: " + decimal.toFixed(6).replace(/\.?0+$/, "");
+
+  document.getElementById("error").textContent = "";
+  document.getElementById("result").style.display = "block";
+}
+
+function showError(message) {
+  document.getElementById("error").textContent = message;
+  document.getElementById("result").style.display = "none";
+}
+
+</script>
+
+</body>
+</html>

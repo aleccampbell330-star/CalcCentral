@@ -1,0 +1,625 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Unit Converter - CalcCentral</title>
+<meta name="description" content="Convert length, weight, temperature, volume, speed and area instantly with the free CalcCentral Unit Converter.">
+
+<style>
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  background: #f5f7fb;
+  color: #202b3c;
+}
+
+header {
+  background: #142b50;
+  color: white;
+  padding: 20px 7%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+header a {
+  color: white;
+  text-decoration: none;
+}
+
+.logo {
+  font-size: 24px;
+  font-weight: bold;
+}
+
+main {
+  max-width: 1100px;
+  margin: 40px auto;
+  padding: 0 20px;
+}
+
+.intro {
+  text-align: center;
+  margin-bottom: 35px;
+}
+
+.intro h1 {
+  font-size: 34px;
+  margin-bottom: 10px;
+  color: #142b50;
+}
+
+.intro p {
+  color: #657187;
+  font-size: 16px;
+}
+
+.category-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 18px;
+  margin-bottom: 35px;
+}
+
+.category {
+  background: white;
+  border: 2px solid transparent;
+  border-radius: 14px;
+  padding: 20px;
+  cursor: pointer;
+  text-align: center;
+  transition: 0.2s;
+  box-shadow: 0 3px 12px rgba(20,43,80,0.05);
+}
+
+.category:hover {
+  border-color: #8ba9d4;
+  transform: translateY(-3px);
+}
+
+.category.active {
+  border-color: #315f9e;
+  background: #f0f5fc;
+}
+
+.category svg {
+  width: 100%;
+  max-width: 130px;
+  height: 85px;
+  margin-bottom: 8px;
+}
+
+.category h3 {
+  margin: 5px 0;
+  color: #142b50;
+  font-size: 18px;
+}
+
+.category p {
+  color: #778397;
+  font-size: 13px;
+  margin: 5px 0;
+}
+
+.converter {
+  background: white;
+  padding: 30px;
+  border-radius: 16px;
+  box-shadow: 0 4px 18px rgba(20,43,80,0.07);
+}
+
+.converter h2 {
+  color: #142b50;
+  margin-top: 0;
+}
+
+.converter-description {
+  color: #758197;
+  margin-bottom: 25px;
+}
+
+.conversion-row {
+  display: grid;
+  grid-template-columns: 1fr 55px 1fr;
+  align-items: end;
+  gap: 15px;
+}
+
+.field label {
+  display: block;
+  font-weight: bold;
+  margin-bottom: 9px;
+  color: #34445d;
+}
+
+input, select {
+  width: 100%;
+  padding: 14px;
+  border: 1px solid #cbd3df;
+  border-radius: 8px;
+  font-size: 16px;
+  background: white;
+  color: #202b3c;
+}
+
+input:focus, select:focus {
+  outline: none;
+  border-color: #315f9e;
+  box-shadow: 0 0 0 3px rgba(49,95,158,0.12);
+}
+
+input::placeholder {
+  color: #a5aab3;
+  opacity: 1;
+}
+
+.swap-button {
+  height: 48px;
+  border: none;
+  background: #eaf0f8;
+  color: #244b7e;
+  border-radius: 8px;
+  font-size: 22px;
+  cursor: pointer;
+}
+
+.swap-button:hover {
+  background: #dce7f5;
+}
+
+.result-box {
+  margin-top: 25px;
+  background: #f0f5fc;
+  padding: 22px;
+  border-radius: 10px;
+  border-left: 4px solid #315f9e;
+}
+
+.result-box p {
+  margin: 0 0 8px;
+  color: #68768b;
+  font-size: 14px;
+}
+
+#result {
+  font-size: 27px;
+  font-weight: bold;
+  color: #142b50;
+  overflow-wrap: anywhere;
+}
+
+.actions {
+  display: flex;
+  gap: 12px;
+  margin-top: 20px;
+}
+
+.actions button {
+  padding: 12px 20px;
+  border-radius: 8px;
+  border: none;
+  cursor: pointer;
+  font-size: 14px;
+}
+
+.clear-button {
+  background: #e9edf3;
+  color: #34445d;
+}
+
+footer {
+  text-align: center;
+  color: #8791a1;
+  padding: 35px 15px;
+  font-size: 13px;
+}
+
+@media (max-width: 700px) {
+  .category-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .conversion-row {
+    grid-template-columns: 1fr;
+  }
+
+  .swap-button {
+    width: 48px;
+    justify-self: center;
+    transform: rotate(90deg);
+  }
+
+  .converter {
+    padding: 20px;
+  }
+}
+
+@media (max-width: 420px) {
+  .category-grid {
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+
+  .category {
+    padding: 12px 8px;
+  }
+
+  .intro h1 {
+    font-size: 27px;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <a href="index.html" class="logo">CalcCentral</a>
+  <a href="index.html">Home</a>
+</header>
+
+<main>
+
+  <section class="intro">
+    <h1>Unit Converter</h1>
+    <p>Convert measurements quickly and easily between different units.</p>
+  </section>
+
+  <section class="category-grid">
+
+    <button class="category active" data-category="length" onclick="selectCategory('length')">
+      <svg viewBox="0 0 140 90" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <rect x="12" y="28" width="116" height="36" rx="5" fill="#dce8f7" stroke="#315f9e" stroke-width="2"/>
+        <path d="M25 28V45 M39 28V39 M53 28V45 M67 28V39 M81 28V45 M95 28V39 M109 28V45" stroke="#315f9e" stroke-width="2"/>
+        <path d="M20 73H120" stroke="#142b50" stroke-width="2" stroke-linecap="round"/>
+        <path d="M20 68L20 78 M120 68L120 78" stroke="#142b50" stroke-width="2"/>
+      </svg>
+      <h3>Length</h3>
+      <p>Distance and measurements</p>
+    </button>
+
+    <button class="category" data-category="weight" onclick="selectCategory('weight')">
+      <svg viewBox="0 0 140 90" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M70 18V30 M40 30H100" stroke="#315f9e" stroke-width="3" stroke-linecap="round"/>
+        <path d="M40 30L25 55H55L40 30Z M100 30L85 55H115L100 30Z" fill="#dce8f7" stroke="#315f9e" stroke-width="2"/>
+        <path d="M70 30L70 67" stroke="#315f9e" stroke-width="3"/>
+        <path d="M47 69H93" stroke="#142b50" stroke-width="4" stroke-linecap="round"/>
+        <rect x="60" y="10" width="20" height="10" rx="4" fill="#315f9e"/>
+      </svg>
+      <h3>Weight</h3>
+      <p>Mass and weight</p>
+    </button>
+
+    <button class="category" data-category="temperature" onclick="selectCategory('temperature')">
+      <svg viewBox="0 0 140 90" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <rect x="59" y="10" width="22" height="53" rx="11" fill="white" stroke="#315f9e" stroke-width="3"/>
+        <path d="M70 31V68" stroke="#e35c55" stroke-width="7" stroke-linecap="round"/>
+        <circle cx="70" cy="68" r="13" fill="#e35c55" stroke="#315f9e" stroke-width="3"/>
+        <path d="M82 25H94 M82 38H90 M82 51H94" stroke="#315f9e" stroke-width="2" stroke-linecap="round"/>
+        <path d="M49 18H53 M49 29H53 M49 40H53" stroke="#315f9e" stroke-width="2"/>
+      </svg>
+      <h3>Temperature</h3>
+      <p>Celsius, Fahrenheit and Kelvin</p>
+    </button>
+
+    <button class="category" data-category="volume" onclick="selectCategory('volume')">
+      <svg viewBox="0 0 140 90" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M35 20H105L96 75H44L35 20Z" fill="#dce8f7" stroke="#315f9e" stroke-width="2.5"/>
+        <path d="M40 50H100L96 75H44L40 50Z" fill="#78a9dc"/>
+        <path d="M47 34H58 M47 43H58 M47 52H58 M47 61H58" stroke="#315f9e" stroke-width="2"/>
+        <path d="M105 30H116V50H101" stroke="#315f9e" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+      <h3>Volume</h3>
+      <p>Liquids and capacity</p>
+    </button>
+
+    <button class="category" data-category="speed" onclick="selectCategory('speed')">
+      <svg viewBox="0 0 140 90" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M25 65A45 45 0 0 1 115 65" stroke="#315f9e" stroke-width="8" stroke-linecap="round"/>
+        <path d="M37 55L30 48 M52 34L47 25 M70 27V16 M88 34L93 25 M103 55L110 48" stroke="#315f9e" stroke-width="3" stroke-linecap="round"/>
+        <path d="M70 65L94 38" stroke="#e35c55" stroke-width="4" stroke-linecap="round"/>
+        <circle cx="70" cy="65" r="6" fill="#142b50"/>
+        <path d="M45 75H95" stroke="#142b50" stroke-width="3" stroke-linecap="round"/>
+      </svg>
+      <h3>Speed</h3>
+      <p>Travel and velocity</p>
+    </button>
+
+    <button class="category" data-category="area" onclick="selectCategory('area')">
+      <svg viewBox="0 0 140 90" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <rect x="23" y="12" width="94" height="66" rx="3" fill="#dce8f7" stroke="#315f9e" stroke-width="2"/>
+        <path d="M42 12V78 M61 12V78 M80 12V78 M99 12V78 M23 31H117 M23 50H117 M23 69H117" stroke="#91afd3" stroke-width="1.5"/>
+        <rect x="42" y="31" width="38" height="38" fill="#78a9dc" fill-opacity="0.55" stroke="#315f9e" stroke-width="2"/>
+      </svg>
+      <h3>Area</h3>
+      <p>Land and surface measurements</p>
+    </button>
+
+  </section>
+
+  <section class="converter">
+    <h2 id="converter-title">Length Converter</h2>
+    <p class="converter-description" id="converter-description">
+      Convert between different units of length.
+    </p>
+
+    <div class="conversion-row">
+
+      <div class="field">
+        <label for="amount">Amount</label>
+        <input type="number" id="amount" placeholder="0" step="any">
+        <select id="from-unit" aria-label="Convert from" style="margin-top:10px"></select>
+      </div>
+
+      <button class="swap-button" onclick="swapUnits()" title="Swap units" aria-label="Swap units">⇄</button>
+
+      <div class="field">
+        <label for="to-unit">Convert to</label>
+        <select id="to-unit"></select>
+      </div>
+
+    </div>
+
+    <div class="result-box">
+      <p>Converted result</p>
+      <div id="result">Enter an amount to begin</div>
+    </div>
+
+    <div class="actions">
+      <button class="clear-button" onclick="clearConverter()">Clear</button>
+    </div>
+
+  </section>
+
+</main>
+
+<footer>
+  © 2027 CalcCentral. All rights reserved.
+</footer>
+
+<script>
+
+const categories = {
+
+  length: {
+    title: "Length Converter",
+    description: "Convert between different units of length.",
+    units: {
+      "Millimetres (mm)": 0.001,
+      "Centimetres (cm)": 0.01,
+      "Metres (m)": 1,
+      "Kilometres (km)": 1000,
+      "Inches (in)": 0.0254,
+      "Feet (ft)": 0.3048,
+      "Yards (yd)": 0.9144,
+      "Miles (mi)": 1609.344
+    }
+  },
+
+  weight: {
+    title: "Weight Converter",
+    description: "Convert between units of mass and weight.",
+    units: {
+      "Milligrams (mg)": 0.000001,
+      "Grams (g)": 0.001,
+      "Kilograms (kg)": 1,
+      "Tonnes (t)": 1000,
+      "Ounces (oz)": 0.028349523125,
+      "Pounds (lb)": 0.45359237,
+      "Stones (st)": 6.35029318
+    }
+  },
+
+  temperature: {
+    title: "Temperature Converter",
+    description: "Convert between Celsius, Fahrenheit and Kelvin.",
+    units: {
+      "Celsius (°C)": "c",
+      "Fahrenheit (°F)": "f",
+      "Kelvin (K)": "k"
+    }
+  },
+
+  volume: {
+    title: "Volume Converter",
+    description: "Convert between units of liquid volume and capacity.",
+    units: {
+      "Millilitres (mL)": 0.001,
+      "Litres (L)": 1,
+      "Cubic metres (m³)": 1000,
+      "Cubic centimetres (cm³)": 0.001,
+      "US fluid ounces (fl oz)": 0.0295735295625,
+      "US cups": 0.2365882365,
+      "US pints": 0.473176473,
+      "US gallons (gal)": 3.785411784
+    }
+  },
+
+  speed: {
+    title: "Speed Converter",
+    description: "Convert between different units of speed.",
+    units: {
+      "Metres per second (m/s)": 1,
+      "Kilometres per hour (km/h)": 0.2777777778,
+      "Miles per hour (mph)": 0.44704,
+      "Feet per second (ft/s)": 0.3048,
+      "Knots (kn)": 0.5144444444
+    }
+  },
+
+  area: {
+    title: "Area Converter",
+    description: "Convert between different units of area.",
+    units: {
+      "Square millimetres (mm²)": 0.000001,
+      "Square centimetres (cm²)": 0.0001,
+      "Square metres (m²)": 1,
+      "Square kilometres (km²)": 1000000,
+      "Hectares (ha)": 10000,
+      "Acres (ac)": 4046.8564224,
+      "Square feet (ft²)": 0.09290304,
+      "Square yards (yd²)": 0.83612736
+    }
+  }
+
+};
+
+let currentCategory = "length";
+
+const amountInput = document.getElementById("amount");
+const fromSelect = document.getElementById("from-unit");
+const toSelect = document.getElementById("to-unit");
+const resultDisplay = document.getElementById("result");
+
+function selectCategory(category) {
+
+  currentCategory = category;
+
+  document.querySelectorAll(".category").forEach(button => {
+    button.classList.toggle(
+      "active",
+      button.dataset.category === category
+    );
+  });
+
+  const data = categories[category];
+
+  document.getElementById("converter-title").textContent = data.title;
+  document.getElementById("converter-description").textContent = data.description;
+
+  fromSelect.innerHTML = "";
+  toSelect.innerHTML = "";
+
+  const unitNames = Object.keys(data.units);
+
+  unitNames.forEach((unit, index) => {
+
+    const option1 = new Option(unit, unit);
+    const option2 = new Option(unit, unit);
+
+    fromSelect.add(option1);
+    toSelect.add(option2);
+
+  });
+
+  fromSelect.selectedIndex = 0;
+  toSelect.selectedIndex = unitNames.length > 1 ? 1 : 0;
+
+  amountInput.value = "";
+  resultDisplay.textContent = "Enter an amount to begin";
+
+}
+
+function convertTemperature(value, from, to) {
+
+  let celsius;
+
+  if (from === "c") {
+    celsius = value;
+  } else if (from === "f") {
+    celsius = (value - 32) * 5 / 9;
+  } else {
+    celsius = value - 273.15;
+  }
+
+  if (to === "c") return celsius;
+  if (to === "f") return celsius * 9 / 5 + 32;
+  return celsius + 273.15;
+
+}
+
+function calculate() {
+
+  const value = amountInput.value;
+
+  if (value.trim() === "") {
+    resultDisplay.textContent = "Enter an amount to begin";
+    return;
+  }
+
+  const number = Number(value);
+
+  if (!Number.isFinite(number)) {
+    resultDisplay.textContent = "Please enter a valid number";
+    return;
+  }
+
+  const units = categories[currentCategory].units;
+  const from = fromSelect.value;
+  const to = toSelect.value;
+
+  let answer;
+
+  if (currentCategory === "temperature") {
+
+    answer = convertTemperature(
+      number,
+      units[from],
+      units[to]
+    );
+
+  } else {
+
+    const baseValue = number * units[from];
+    answer = baseValue / units[to];
+
+  }
+
+  if (!Number.isFinite(answer)) {
+    resultDisplay.textContent = "Unable to calculate this conversion";
+    return;
+  }
+
+  if (currentCategory === "temperature" && answer < -273.15 && to === "Celsius (°C)") {
+    resultDisplay.textContent = "Below absolute zero";
+    return;
+  }
+
+  if (currentCategory === "temperature" && answer < 0 && to === "Kelvin (K)") {
+    resultDisplay.textContent = "Below absolute zero";
+    return;
+  }
+
+  const formatted = Number(answer.toPrecision(12)).toLocaleString(
+    "en-AU",
+    { maximumFractionDigits: 10 }
+  );
+
+  resultDisplay.textContent = formatted + " " + to.match(/\((.*?)\)/)?.[1] || formatted;
+
+}
+
+function swapUnits() {
+
+  const oldFrom = fromSelect.selectedIndex;
+
+  fromSelect.selectedIndex = toSelect.selectedIndex;
+  toSelect.selectedIndex = oldFrom;
+
+  calculate();
+
+}
+
+function clearConverter() {
+
+  amountInput.value = "";
+  resultDisplay.textContent = "Enter an amount to begin";
+
+}
+
+amountInput.addEventListener("input", calculate);
+fromSelect.addEventListener("change", calculate);
+toSelect.addEventListener("change", calculate);
+
+selectCategory("length");
+
+</script>
+
+</body>
+</html>

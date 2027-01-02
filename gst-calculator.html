@@ -1,0 +1,300 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Free Australian GST calculator. Quickly add GST to a price or remove GST from a GST-inclusive amount.">
+  <title>Free Australian GST Calculator | CalcCentral</title>
+
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: #f3f5f9;
+      color: #202b3c;
+    }
+
+    header {
+      background: #14243d;
+      color: white;
+      padding: 22px;
+      text-align: center;
+    }
+
+    header a {
+      color: white;
+      text-decoration: none;
+      font-size: 25px;
+      font-weight: bold;
+    }
+
+    main {
+      max-width: 650px;
+      margin: 45px auto;
+      padding: 20px;
+    }
+
+    .calculator {
+      background: white;
+      padding: 30px;
+      border-radius: 14px;
+      box-shadow: 0 4px 18px rgba(0,0,0,0.07);
+    }
+
+    h1 {
+      text-align: center;
+      margin-top: 0;
+    }
+
+    .intro {
+      text-align: center;
+      color: #64748b;
+      line-height: 1.6;
+    }
+
+    .modes {
+      display: flex;
+      gap: 10px;
+      margin: 25px 0;
+    }
+
+    .modes button {
+      flex: 1;
+      padding: 12px;
+      border: 1px solid #cbd5e1;
+      background: white;
+      border-radius: 7px;
+      cursor: pointer;
+      font-size: 14px;
+    }
+
+    .modes button.active {
+      background: #14243d;
+      color: white;
+      border-color: #14243d;
+    }
+
+    label {
+      display: block;
+      font-weight: bold;
+      margin: 18px 0 7px;
+    }
+
+    input {
+      width: 100%;
+      padding: 13px;
+      border: 1px solid #cbd5e1;
+      border-radius: 7px;
+      font-size: 16px;
+    }
+
+    .calculate {
+      width: 100%;
+      margin-top: 25px;
+      padding: 14px;
+      background: #2563eb;
+      color: white;
+      border: none;
+      border-radius: 7px;
+      font-size: 16px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    .calculate:hover {
+      background: #1d4ed8;
+    }
+
+    #result {
+      display: none;
+      margin-top: 25px;
+      padding: 22px;
+      background: #eef4ff;
+      border-radius: 10px;
+    }
+
+    .result-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 15px;
+      padding: 12px 0;
+      border-bottom: 1px solid #d6e1f0;
+    }
+
+    .result-row:last-child {
+      border-bottom: none;
+      font-weight: bold;
+      font-size: 18px;
+    }
+
+    .error {
+      color: #dc2626;
+      text-align: center;
+      margin-top: 15px;
+    }
+
+    .info {
+      margin-top: 25px;
+      color: #64748b;
+      font-size: 14px;
+      line-height: 1.6;
+    }
+  </style>
+</head>
+
+<body>
+
+<header>
+  <a href="index.html">CalcCentral</a>
+</header>
+
+<main>
+  <div class="calculator">
+
+    <h1>GST Calculator</h1>
+
+    <p class="intro">
+      Quickly calculate Australian GST. Add GST to a price
+      or remove GST from a GST-inclusive amount.
+    </p>
+
+    <div class="modes">
+      <button id="addButton" class="active" onclick="setMode('add')">
+        Add GST
+      </button>
+
+      <button id="removeButton" onclick="setMode('remove')">
+        Remove GST
+      </button>
+    </div>
+
+    <label for="amount" id="amountLabel">Price before GST ($)</label>
+    <input type="number" id="amount" placeholder="e.g. 100" min="0" step="any">
+
+    <label for="rate">GST rate (%)</label>
+    <input type="number" id="rate" value="10" min="0" max="100" step="any">
+
+    <button class="calculate" onclick="calculateGST()">
+      Calculate GST
+    </button>
+
+    <p id="error" class="error"></p>
+
+    <div id="result">
+      <div class="result-row">
+        <span>Original amount</span>
+        <strong id="original"></strong>
+      </div>
+
+      <div class="result-row">
+        <span>GST amount</span>
+        <strong id="gst"></strong>
+      </div>
+
+      <div class="result-row">
+        <span id="finalLabel">Total including GST</span>
+        <strong id="finalAmount"></strong>
+      </div>
+    </div>
+
+    <div class="info">
+      <strong>About Australian GST:</strong>
+      Australia's standard GST rate is 10% for most taxable goods
+      and services. Some goods and services are GST-free or input-taxed.
+      This calculator is a general calculation tool and does not
+      determine whether GST applies to a particular transaction.
+    </div>
+
+  </div>
+</main>
+
+<script>
+
+  let currentMode = "add";
+
+  function setMode(mode) {
+    currentMode = mode;
+
+    document.getElementById("addButton").classList.toggle(
+      "active", mode === "add"
+    );
+
+    document.getElementById("removeButton").classList.toggle(
+      "active", mode === "remove"
+    );
+
+    document.getElementById("amountLabel").textContent =
+      mode === "add"
+        ? "Price before GST ($)"
+        : "Price including GST ($)";
+
+    document.getElementById("result").style.display = "none";
+    document.getElementById("error").textContent = "";
+  }
+
+  function calculateGST() {
+    const amount = Number(document.getElementById("amount").value);
+    const rate = Number(document.getElementById("rate").value);
+
+    if (
+      document.getElementById("amount").value.trim() === "" ||
+      document.getElementById("rate").value.trim() === "" ||
+      !Number.isFinite(amount) ||
+      !Number.isFinite(rate) ||
+      amount < 0 ||
+      rate < 0 ||
+      rate > 100
+    ) {
+      showError("Please enter a valid amount and a GST rate between 0 and 100.");
+      return;
+    }
+
+    let original;
+    let gst;
+    let finalAmount;
+
+    if (currentMode === "add") {
+      original = amount;
+      gst = amount * rate / 100;
+      finalAmount = amount + gst;
+    } else {
+      finalAmount = amount;
+      original = amount / (1 + rate / 100);
+      gst = amount - original;
+    }
+
+    const money = value =>
+      "$" + value.toFixed(2);
+
+    document.getElementById("original").textContent =
+      money(original);
+
+    document.getElementById("gst").textContent =
+      money(gst);
+
+    document.getElementById("finalAmount").textContent =
+      money(finalAmount);
+
+    document.getElementById("finalLabel").textContent =
+      currentMode === "add"
+        ? "Total including GST"
+        : "Price excluding GST";
+
+    document.getElementById("error").textContent = "";
+    document.getElementById("result").style.display = "block";
+  }
+
+  function showError(message) {
+    document.getElementById("error").textContent = message;
+    document.getElementById("result").style.display = "none";
+  }
+
+</script>
+
+</body>
+</html>

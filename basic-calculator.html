@@ -1,0 +1,97 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Use CalcCentral's free online basic calculator for addition, subtraction, multiplication, division and more.">
+<title>Basic Calculator | CalcCentral</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mathjs/13.2.0/math.min.js"></script>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f4f6fa;color:#25334a;font-family:Arial,sans-serif}
+header{background:#142b50;color:white;padding:20px 7%;display:flex;justify-content:space-between;align-items:center}
+header a{color:white;text-decoration:none}.logo{font-size:24px;font-weight:bold}
+.container{max-width:480px;margin:45px auto;padding:0 18px}
+h1{text-align:center;color:#142b50}
+.calculator{background:white;padding:22px;border-radius:13px;box-shadow:0 3px 15px #00000010}
+#display{width:100%;height:75px;text-align:right;font-size:30px;padding:12px;border:1px solid #ccd4df;border-radius:8px;margin-bottom:15px;color:#142b50}
+#previous{height:22px;text-align:right;color:#7b8797;font-size:14px}
+.keys{display:grid;grid-template-columns:repeat(4,1fr);gap:9px}
+button{border:0;border-radius:7px;padding:17px 5px;font-size:19px;background:#edf1f7;color:#25334a;cursor:pointer}
+button:hover{filter:brightness(.96)}
+.operator{background:#e2ebf8;color:#174b86}
+.equal{background:#245a9c;color:white}
+.clear{background:#fbe9e9;color:#a52e2e}
+.wide{grid-column:span 2}
+.note{text-align:center;color:#778396;font-size:13px;margin-top:18px}
+@media(max-width:400px){button{padding:15px 3px}}
+</style>
+</head>
+<body>
+<header><a class="logo" href="index.html">CalcCentral</a><a href="index.html">Home</a></header>
+<main class="container">
+<h1>Basic Calculator</h1>
+<p style="text-align:center">A simple, free calculator for everyday mathematics.</p>
+<div class="calculator">
+<div id="previous"></div>
+<input id="display" type="text" placeholder="0" readonly aria-label="Calculator display">
+<div class="keys">
+<button class="clear" onclick="clearAll()">AC</button>
+<button onclick="backspace()">⌫</button>
+<button class="operator" onclick="append('%')">%</button>
+<button class="operator" onclick="append('/')">÷</button>
+
+<button onclick="append('7')">7</button>
+<button onclick="append('8')">8</button>
+<button onclick="append('9')">9</button>
+<button class="operator" onclick="append('*')">×</button>
+
+<button onclick="append('4')">4</button>
+<button onclick="append('5')">5</button>
+<button onclick="append('6')">6</button>
+<button class="operator" onclick="append('-')">−</button>
+
+<button onclick="append('1')">1</button>
+<button onclick="append('2')">2</button>
+<button onclick="append('3')">3</button>
+<button class="operator" onclick="append('+')">+</button>
+
+<button onclick="append('0')">0</button>
+<button onclick="append('.')">.</button>
+<button onclick="append('(')">(</button>
+<button onclick="append(')')">)</button>
+
+<button class="wide" onclick="append('Ans')">Ans</button>
+<button class="equal wide" onclick="calculate()">=</button>
+</div>
+<p class="note">Calculations are performed in your browser and are not saved.</p>
+</div>
+</main>
+<script>
+const display=document.getElementById("display");
+const previous=document.getElementById("previous");
+let lastAnswer=0;
+function append(value){display.value+=value}
+function clearAll(){display.value="";previous.textContent=""}
+function backspace(){display.value=display.value.slice(0,-1)}
+function calculate(){
+ try{
+  if(!display.value.trim())return;
+  const expression=display.value.replace(/(\d+(?:\.\d+)?)%/g,"($1/100)");
+  const result=math.evaluate(expression,{Ans:lastAnswer});
+  if(typeof result!=="number"||!Number.isFinite(result))throw Error();
+  previous.textContent=display.value+" =";
+  lastAnswer=result;
+  display.value=Number(result.toPrecision(12)).toString();
+ }catch(e){previous.textContent="Invalid calculation";display.value=""}
+}
+document.addEventListener("keydown",e=>{
+ if(/^[0-9.+\-*/()%]$/.test(e.key)){append(e.key)}
+ else if(e.key==="Enter"||e.key==="="){e.preventDefault();calculate()}
+ else if(e.key==="Backspace"){backspace()}
+ else if(e.key==="Escape"){clearAll()}
+});
+</script>
+</body>
+</html>
